@@ -1,0 +1,4622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="覚えるPT-JP" />
+  <meta name="theme-color" content="#f3f0e8" id="themeColorMeta" />
+  <title>調べる・覚える — PT-BR ↔ 日本語</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --paper: #fffdf9;
+      --paper-alt: #f6f2e8;
+      --ink: #1e1d1a;
+      --ink-soft: #666156;
+      --line: #2b2925;
+      --border-subtle: #dcd5c6;
+      --accent: #c4452b;
+      --accent-soft: #fbece8;
+      --ok-bg: #e6f4ea;
+      --ok-ink: #1b5e32;
+      --warn-bg: #fef4e5;
+      --warn-ink: #8a4b00;
+      --danger: #b3261e;
+      --danger-soft: #fce8e6;
+      --pin-gold: #d48806;
+      --fuzzy-bg: #fcf8ee;
+      --fuzzy-border: #b8a677;
+      --stamp-bg: #fff9f5;
+      --shadow: 0 6px 22px rgba(30, 29, 26, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #131311;
+      --paper: #1d1d1a;
+      --paper-alt: #262521;
+      --ink: #f3f0e9;
+      --ink-soft: #a6a196;
+      --line: #d8d3c8;
+      --border-subtle: #3a3831;
+      --accent: #e5684e;
+      --accent-soft: #3a231e;
+      --ok-bg: #1c3625;
+      --ok-ink: #92d8ab;
+      --warn-bg: #382a14;
+      --warn-ink: #f5ba63;
+      --danger: #f28b82;
+      --danger-soft: #3c201e;
+      --pin-gold: #f5b433;
+      --fuzzy-bg: #25221a;
+      --fuzzy-border: #7d6f4b;
+      --stamp-bg: #2b211e;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.48;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    /* CRITICAL iOS Safari fix: >=16px on all form controls prevents viewport zoom jump */
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+
+    .app-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding:
+        calc(12px + env(safe-area-inset-top, 0px))
+        calc(12px + env(safe-area-inset-right, 0px))
+        calc(92px + env(safe-area-inset-bottom, 0px))
+        calc(12px + env(safe-area-inset-left, 0px));
+    }
+
+    /* Top Compact Utility Bar */
+    .utility-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .ink-seal {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      background: var(--stamp-bg);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .status-line {
+      margin: 1px 0 0;
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .net-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2e7d32;
+      display: inline-block;
+    }
+
+    .net-dot.offline {
+      background: #d97706;
+    }
+
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .util-btn {
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .util-btn:active {
+      background: var(--paper-alt);
+    }
+
+    /* Dropdown Menu */
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 235px;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      z-index: 80;
+    }
+
+    .dropdown-menu button,
+    .import-label {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 42px;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--ink);
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .dropdown-menu button:active,
+    .import-label:active {
+      background: var(--paper-alt);
+    }
+
+    .dropdown-menu hr {
+      border: none;
+      border-top: 1px solid var(--border-subtle);
+      margin: 4px 0;
+    }
+
+    .sandbox-warning {
+      margin: 0 0 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Notebook Sheet Frame */
+    .sheet-frame {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      overflow: visible;
+    }
+
+    /* Primary Folder Tabs: 調べる | 覚える */
+    .primary-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--paper-alt);
+      border-bottom: 2px solid var(--line);
+      border-radius: 13px 13px 0 0;
+      overflow: hidden;
+    }
+
+    .folder-tab {
+      min-height: 50px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 10px 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-right: 2px solid var(--line);
+      cursor: pointer;
+    }
+
+    .folder-tab:last-child {
+      border-right: none;
+    }
+
+    .folder-tab.active {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .tab-sub {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .count-pill {
+      font-size: 0.73rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .sheet-body {
+      padding: 16px 15px 22px;
+    }
+
+    /* ==========================================
+       VIEW 1: 調べる (Look Up / Translate)
+       ========================================== */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sketch-label {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .label-pt {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    .field-mini-tools {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .touch-icon-btn {
+      min-width: 38px;
+      min-height: 36px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .touch-icon-btn:active {
+      background: var(--paper-alt);
+    }
+
+    .sketch-box {
+      width: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      line-height: 1.48;
+      resize: vertical;
+      outline: none;
+    }
+
+    .sketch-box:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .sketch-box::placeholder {
+      color: var(--ink-soft);
+      opacity: 0.6;
+    }
+
+    .romaji-subline {
+      margin: 4px 2px 0;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      word-break: break-word;
+    }
+
+    /* あいまい ききとり */
+    .fuzzy-group .fuzzy-input {
+      background: var(--fuzzy-bg);
+      border-style: dashed;
+      border-color: var(--fuzzy-border);
+    }
+
+    .fuzzy-group .fuzzy-input:focus {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .mic-select {
+      min-height: 36px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .mic-btn.listening {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .fuzzy-hint {
+      margin: 6px 2px 0;
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Center Bidirectional Swap / Retranslate Row ↕ */
+    .arrow-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 0 12px;
+      padding: 2px 4px;
+    }
+
+    .arrow-center-cluster {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .swap-arrow-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      background: var(--paper-alt);
+      color: var(--ink);
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .swap-arrow-btn:active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .translate-status {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .gt-verify-link {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--ink-soft);
+      padding: 6px 2px;
+    }
+
+    /* ポルトガル語 + Circular (覚) Button */
+    .pt-row-with-oboeru {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .pt-box {
+      flex: 1;
+      min-height: 82px;
+    }
+
+    .oboeru-stamp-btn {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2.5px solid var(--line);
+      background: var(--stamp-bg);
+      color: var(--ink);
+      font-size: 1.4rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 2px 3px 0 var(--line);
+      cursor: pointer;
+    }
+
+    .oboeru-stamp-btn:active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      transform: translate(1px, 2px);
+      box-shadow: 1px 1px 0 var(--line);
+    }
+
+    /* Dictionary Alternatives */
+    .dict-drawer {
+      margin: 12px 0;
+      padding: 10px 11px;
+      background: var(--paper-alt);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .dict-title {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .dict-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dict-chip {
+      min-height: 34px;
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .dict-pos-tag {
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    /* Save Options Strip */
+    .save-options-strip {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1.5px dashed var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .save-strip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .entry-type-toggle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .strip-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    .type-pill {
+      min-height: 34px;
+      background: var(--paper-alt);
+      color: var(--ink-soft);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .type-pill.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .extract-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      min-height: 34px;
+    }
+
+    .extract-toggle-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .pos-selector {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pos-btn {
+      min-width: 34px;
+      height: 34px;
+      border: 1.8px solid var(--border-subtle);
+      background: var(--paper);
+      color: var(--ink-soft);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pos-btn.active {
+      border-color: var(--line);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .example-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .example-prefix {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      border: 1.5px solid var(--border-subtle);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .example-line-input {
+      flex: 1;
+      min-width: 180px;
+      border: none;
+      border-bottom: 1.5px solid var(--border-subtle);
+      background: transparent;
+      color: var(--ink);
+      padding: 6px 4px;
+      outline: none;
+    }
+
+    .example-line-input:focus {
+      border-bottom-color: var(--accent);
+    }
+
+    .editing-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-msg {
+      margin: 10px 0 0;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .status-msg.ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+    }
+
+    .status-msg.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* ==========================================
+       VIEW 2: 覚える (Memorize — 文 & 単語)
+       ========================================== */
+    .subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--paper-alt);
+      margin-bottom: 12px;
+    }
+
+    .sub-tab {
+      min-height: 46px;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 9px 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-right: 2px solid var(--line);
+      cursor: pointer;
+    }
+
+    .sub-tab:last-child {
+      border-right: none;
+    }
+
+    .sub-tab.active {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .mini-count {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--paper-alt);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-soft);
+    }
+
+    /* Search, Sort & Organize Controls */
+    .organize-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-sort-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .memo-search {
+      flex: 1.4;
+      min-width: 170px;
+      min-height: 40px;
+      padding: 7px 11px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      background: var(--paper-alt);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .memo-search:focus {
+      border-color: var(--line);
+      background: var(--paper);
+    }
+
+    .sort-select {
+      min-height: 40px;
+      padding: 6px 9px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .filter-toggles-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mask-group,
+    .quick-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip-toggle {
+      min-height: 34px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--paper);
+      color: var(--ink-soft);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-toggle.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    .chip-toggle.accent-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Horizontal Scrollable POS Filter Bar on Mobile */
+    .pos-filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .pos-filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pos-filter-chip {
+      flex-shrink: 0;
+      min-height: 34px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--paper);
+      color: var(--ink-soft);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pos-filter-chip.active {
+      border-color: var(--line);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pos-section-divider {
+      margin: 12px 0 4px;
+      padding: 4px 8px;
+      background: var(--paper-alt);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    /* Bulk Selection Toolbar */
+    .bulk-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      background: var(--paper-alt);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Notebook Entries (Mobile-Friendly Stacked Layout) */
+    .notebook-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .entry-card {
+      padding: 14px 4px;
+      border-bottom: 1.8px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .entry-card.mastered {
+      opacity: 0.62;
+    }
+
+    .entry-main-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .bulk-check {
+      width: 22px;
+      height: 22px;
+      margin-top: 6px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Interactive POS Square Stamp (Tap to Change POS!) */
+    .pos-stamp-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .pos-square-btn {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      background: var(--paper-alt);
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .pos-square-btn::after {
+      content: '▾';
+      position: absolute;
+      right: 2px;
+      bottom: 0;
+      font-size: 0.52rem;
+      color: var(--ink-soft);
+    }
+
+    .pos-square-btn:active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pos-popover {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 5px);
+      z-index: 60;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      padding: 7px;
+      display: grid;
+      grid-template-columns: repeat(6, 36px);
+      gap: 5px;
+    }
+
+    .pos-pop-option {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 6px;
+      background: var(--paper-alt);
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pos-pop-option.current {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .entry-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entry-header-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .pt-primary {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .lemma-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-left: 6px;
+    }
+
+    .pending-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      margin-left: 6px;
+    }
+
+    .sketch-date {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .jp-secondary {
+      margin: 3px 0 0;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .example-block {
+      margin: 6px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .example-line {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .rei-badge {
+      font-weight: 800;
+      font-size: 0.72rem;
+      color: var(--ink);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 0 5px;
+      flex-shrink: 0;
+    }
+
+    /* Mobile-Safe Entry Action Bar (Clear Delete Button + Reorder + Audio + Pin + Mastered) */
+    .entry-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-left: 2px;
+    }
+
+    .action-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .row-btn {
+      min-height: 34px;
+      min-width: 34px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--paper-alt);
+      color: var(--ink-soft);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .row-btn:active {
+      background: var(--border-subtle);
+      color: var(--ink);
+    }
+
+    .row-btn.pinned {
+      color: var(--pin-gold);
+      border-color: var(--pin-gold);
+      background: var(--paper);
+    }
+
+    .row-btn.learned-on {
+      color: var(--ok-ink);
+      background: var(--ok-bg);
+      border-color: transparent;
+    }
+
+    .delete-entry-btn {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--danger-soft);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .delete-entry-btn:active {
+      opacity: 0.8;
+    }
+
+    /* Study Blur Masking */
+    .masked-text {
+      filter: blur(6.5px);
+      cursor: pointer;
+      user-select: none;
+      transition: filter 0.16s ease;
+    }
+
+    .masked-text.revealed {
+      filter: none;
+      user-select: text;
+    }
+
+    .empty-notebook {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--ink-soft);
+      font-size: 0.88rem;
+    }
+
+    /* Floating Undo Bar (iPhone Bottom Safe-Area Friendly) */
+    .undo-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(92vw, 440px);
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      z-index: 120;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .undo-action-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+    }
+
+    .modal-card {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 15px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .radio-card p {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+    }
+
+    .api-key-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background: var(--paper-alt);
+      border-radius: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .save-modal-btn {
+      min-height: 42px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 18px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Utility Bar -->
+    <header class="utility-bar">
+      <div class="brand-row">
+        <span class="ink-seal" aria-hidden="true">覚</span>
+        <div>
+          <h1 class="app-title">調べる・覚える PT↔JP</h1>
+          <p class="status-line">
+            <span id="netDot" class="net-dot"></span>
+            <span id="netStatusLabel">Online</span> ·
+            <span id="engineStatusText">Web Mode</span> ·
+            <span id="saveStatusLabel">保存済</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="utility-actions">
+        <button id="slowAudioBtn" class="util-btn" type="button" title="読み上げ速度 (1.0x / 0.75x)">
+          🔊 <span id="audioSpeedLabel">1.0×</span>
+        </button>
+        <button id="themeToggleBtn" class="util-btn" type="button" title="ライト / ダーク切替">◐</button>
+        <div class="dropdown">
+          <button id="exportMenuBtn" class="util-btn" type="button">⇣ バックアップ</button>
+          <div id="exportDropdown" class="dropdown-menu hidden">
+            <button id="shareBackupBtn" type="button">📤 iPhone共有 / JSON保存</button>
+            <button type="button" data-export="json">💾 JSON保存 (.json)</button>
+            <button type="button" data-export="csv">📊 CSV / Anki保存 (.csv)</button>
+            <button type="button" data-export="md">📝 Markdown保存 (.md)</button>
+            <hr />
+            <label class="import-label">
+              📂 JSON読込・復元…
+              <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+        <button id="settingsBtn" class="util-btn" type="button" title="Google Translate API 設定">⚙</button>
+      </div>
+    </header>
+
+    <div id="sandboxWarning" class="sandbox-warning hidden">
+      ⚠️ ファイルアプリ等のプレビュー表示では通信や保存が制限される場合があります。Safari（ホーム画面に追加）またはHTTPS環境で開き、「⚙ → 接続・保存テスト」で確認してください。
+    </div>
+
+    <!-- Main Notebook Sheet -->
+    <div class="sheet-frame">
+      <!-- Primary Tabs: 1. 調べる | 2. 覚える -->
+      <nav class="primary-tabs" role="tablist" aria-label="Main Tabs">
+        <button id="tabLookupBtn" class="folder-tab active" type="button" role="tab" aria-selected="true" data-main-tab="lookup">
+          調べる <span class="tab-sub">Pesquisar</span>
+        </button>
+        <button id="tabMemorizeBtn" class="folder-tab" type="button" role="tab" aria-selected="false" data-main-tab="memorize">
+          覚える <span class="tab-sub">Memorizar</span>
+          <span id="totalMemoBadge" class="count-pill">0</span>
+        </button>
+      </nav>
+
+      <!-- ==========================================
+           VIEW 1: 調べる (Look Up)
+           ========================================== -->
+      <section id="lookupView" class="sheet-body" role="tabpanel" aria-labelledby="tabLookupBtn">
+        <!-- 日本語 -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="jpInput" class="sketch-label">日本語 <span class="label-pt">Japonês</span></label>
+            <div class="field-mini-tools">
+              <button id="speakJpBtn" class="touch-icon-btn" type="button" title="日本語を読み上げ">🔊</button>
+              <button id="copyJpBtn" class="touch-icon-btn" type="button" title="コピー">⧉</button>
+            </div>
+          </div>
+          <textarea
+            id="jpInput"
+            class="sketch-box"
+            rows="2"
+            placeholder="日本語を入力… (例: 日本から着いたばかりです / 食べる)"
+          ></textarea>
+          <p id="jpRomajiHint" class="romaji-subline hidden"></p>
+        </div>
+
+        <!-- あいまい ききとり -->
+        <div class="field-group fuzzy-group">
+          <div class="field-label-row">
+            <label for="fuzzyInput" class="sketch-label">
+              あいまい ききとり
+              <span class="label-pt">カタカナ耳コピ・うろ覚え</span>
+            </label>
+            <div class="field-mini-tools">
+              <select id="micLangSelect" class="mic-select" aria-label="音声入力言語">
+                <option value="pt-BR">🎙 PT耳</option>
+                <option value="ja-JP">🎙 JP耳</option>
+              </select>
+              <button id="micListenBtn" class="touch-icon-btn mic-btn" type="button">🎙 聞く</button>
+            </div>
+          </div>
+          <input
+            id="fuzzyInput"
+            type="text"
+            class="sketch-box fuzzy-input"
+            autocomplete="off"
+            autocorrect="off"
+            placeholder="聞こえた音を入力… (例: オブリガード / ボア タルジ / komo esta)"
+          />
+          <p id="fuzzyResolvedHint" class="fuzzy-hint hidden"></p>
+        </div>
+
+        <!-- Bidirectional Swap / Direction Row ↕ -->
+        <div class="arrow-divider">
+          <div class="arrow-center-cluster">
+            <button id="swapTranslateBtn" class="swap-arrow-btn" type="button" title="逆翻訳・再翻訳 (↕)">↕</button>
+            <span id="liveTranslateStatus" class="translate-status">双方向リアルタイム翻訳</span>
+          </div>
+          <a
+            id="openGTranslateLink"
+            class="gt-verify-link"
+            href="https://translate.google.com/?sl=ja&tl=pt&op=translate"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ↗ Google翻訳
+          </a>
+        </div>
+
+        <!-- ポルトガル語 + Circular (覚) Save Button -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="ptInput" class="sketch-label">ポルトガル語 <span class="label-pt">Português (BR)</span></label>
+            <div class="field-mini-tools">
+              <button id="speakPtBtn" class="touch-icon-btn" type="button" title="ポルトガル語を読み上げ">🔊</button>
+              <button id="copyPtBtn" class="touch-icon-btn" type="button" title="コピー">⧉</button>
+              <button id="clearLookupBtn" class="touch-icon-btn" type="button">✕ クリア</button>
+            </div>
+          </div>
+
+          <div class="pt-row-with-oboeru">
+            <textarea
+              id="ptInput"
+              class="sketch-box pt-box"
+              rows="3"
+              placeholder="ポルトガル語を入力、または上から自動翻訳… (例: Eu acabei de chegar do Japão.)"
+            ></textarea>
+
+            <button id="saveOboeruBtn" class="oboeru-stamp-btn" type="button" title="「覚える」に保存">
+              覚
+            </button>
+          </div>
+        </div>
+
+        <!-- Dictionary Candidates -->
+        <div id="dictDrawer" class="dict-drawer hidden">
+          <span class="dict-title">候補・品詞 (タップで反映):</span>
+          <div id="dictChips" class="dict-chips"></div>
+        </div>
+
+        <!-- Save Classification & Word Extraction Strip -->
+        <div class="save-options-strip">
+          <div class="save-strip-row">
+            <div class="entry-type-toggle" role="group" aria-label="保存タイプ">
+              <span class="strip-label">保存先:</span>
+              <button type="button" class="type-pill active" data-entry-type="auto">
+                自動 <span id="autoTypePreview">(文)</span>
+              </button>
+              <button type="button" class="type-pill" data-entry-type="sentence">文</button>
+              <button type="button" class="type-pill" data-entry-type="word">単語</button>
+            </div>
+
+            <label id="extractWordsLabel" class="extract-toggle-label">
+              <input id="autoExtractCheckbox" type="checkbox" checked />
+              <span>文の単語も「単語」へ自動追加</span>
+            </label>
+          </div>
+
+          <div id="posSelectorWrap" class="pos-selector hidden">
+            <span class="strip-label">品詞:</span>
+            <button type="button" class="pos-btn active" data-pos="名">名</button>
+            <button type="button" class="pos-btn" data-pos="動">動</button>
+            <button type="button" class="pos-btn" data-pos="形">形</button>
+            <button type="button" class="pos-btn" data-pos="前">前</button>
+            <button type="button" class="pos-btn" data-pos="副">副</button>
+            <button type="button" class="pos-btn" data-pos="代">代</button>
+            <button type="button" class="pos-btn" data-pos="接">接</button>
+            <button type="button" class="pos-btn" data-pos="冠">冠</button>
+            <button type="button" class="pos-btn" data-pos="感">感</button>
+            <button type="button" class="pos-btn" data-pos="数">数</button>
+            <button type="button" class="pos-btn" data-pos="句">句</button>
+          </div>
+
+          <div class="example-input-row">
+            <span class="example-prefix">例</span>
+            <input
+              id="exampleInput"
+              type="text"
+              class="example-line-input"
+              placeholder="例文・ニュアンスメモ (任意)…"
+            />
+            <span id="editingBadge" class="editing-pill hidden">編集中</span>
+            <button id="cancelEditBtn" class="util-btn hidden" type="button">キャンセル</button>
+          </div>
+        </div>
+
+        <p id="toastBanner" class="status-msg ok hidden" role="status"></p>
+        <p id="errorBanner" class="status-msg err hidden" role="alert"></p>
+      </section>
+
+      <!-- ==========================================
+           VIEW 2: 覚える (Memorize — 文 & 単語)
+           ========================================== -->
+      <section id="memorizeView" class="sheet-body hidden" role="tabpanel" aria-labelledby="tabMemorizeBtn">
+        <!-- Sub-Tabs: 2-1 文 | 2-2 単語 -->
+        <div class="subtabs" role="tablist" aria-label="Sub Tabs">
+          <button id="subtabSentenceBtn" class="sub-tab active" type="button" role="tab" aria-selected="true" data-sub-tab="sentence">
+            文 <span class="tab-sub">Frases</span>
+            <span id="sentenceCountBadge" class="mini-count">0</span>
+          </button>
+          <button id="subtabWordBtn" class="sub-tab" type="button" role="tab" aria-selected="false" data-sub-tab="word">
+            単語 <span class="tab-sub">Palavras</span>
+            <span id="wordCountBadge" class="mini-count">0</span>
+          </button>
+        </div>
+
+        <!-- Organization, Search, Sort & Quiz Mask Panel -->
+        <div class="organize-panel">
+          <div class="search-sort-row">
+            <input
+              id="searchInput"
+              type="search"
+              class="memo-search"
+              placeholder="検索 (PT / 日本語 / 例文 / 原形)…"
+            />
+            <select id="sortSelect" class="sort-select" aria-label="並び順">
+              <option value="newest">新しい順 (★優先)</option>
+              <option value="oldest">古い順</option>
+              <option value="custom">カスタム順 (▲▼)</option>
+              <option value="alpha">A → Z (PT順)</option>
+              <option value="pos">品詞グループ順</option>
+            </select>
+          </div>
+
+          <div class="filter-toggles-row">
+            <div class="mask-group" role="group" aria-label="暗記マスク">
+              <button type="button" class="chip-toggle active" data-mask="none">全て表示</button>
+              <button type="button" class="chip-toggle" data-mask="pt">PT隠す</button>
+              <button type="button" class="chip-toggle" data-mask="jp">JP隠す</button>
+            </div>
+
+            <div class="quick-toggles">
+              <button id="hideFuncWordsBtn" class="chip-toggle hidden" type="button" title="冠・前・代・接の表示切替">
+                機能語を隠す
+              </button>
+              <button id="unlearnedOnlyBtn" class="chip-toggle" type="button">未習得のみ</button>
+              <button id="bulkModeBtn" class="chip-toggle" type="button">☑ 整理・選択</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk Organize Bar -->
+        <div id="bulkBar" class="bulk-bar hidden">
+          <span id="bulkCountLabel" style="font-size:0.8rem;font-weight:800;">0件選択中</span>
+          <div class="bulk-actions">
+            <button id="bulkSelectAllBtn" class="row-btn" type="button">全選択</button>
+            <button id="bulkLearnedBtn" class="row-btn" type="button">✓ 覚えた切替</button>
+            <select id="bulkPosSelect" class="mic-select" aria-label="一括品詞変更">
+              <option value="">品詞変更…</option>
+              <option value="動">[動] 動詞</option>
+              <option value="名">[名] 名詞</option>
+              <option value="形">[形] 形容詞</option>
+              <option value="前">[前] 前置詞</option>
+              <option value="副">[副] 副詞</option>
+              <option value="代">[代] 代名詞</option>
+              <option value="接">[接] 接続詞</option>
+              <option value="冠">[冠] 冠詞</option>
+              <option value="感">[感] 感動詞</option>
+              <option value="数">[数] 数詞</option>
+              <option value="句">[句] 表現</option>
+            </select>
+            <button id="dedupeBtn" class="row-btn" type="button" title="重複する項目と例文を自動統合">重複統合</button>
+            <button id="bulkDeleteBtn" class="delete-entry-btn" type="button">🗑 一括削除</button>
+          </div>
+        </div>
+
+        <!-- POS Filter Chips (単語 tab) -->
+        <div id="posFilterBar" class="pos-filter-bar hidden"></div>
+
+        <!-- 2-1 Sentence List (文) -->
+        <div id="sentenceList" class="notebook-list"></div>
+
+        <!-- 2-2 Word List (単語) -->
+        <div id="wordList" class="notebook-list hidden"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Floating 5-Second Undo Bar -->
+  <div id="undoBar" class="undo-bar hidden" role="status" aria-live="polite">
+    <span id="undoMessage">1件削除しました</span>
+    <button id="undoBtn" class="undo-action-btn" type="button">元に戻す</button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Google Translate 設定</h2>
+        <button id="closeSettingsBtn" class="touch-icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <label class="radio-card">
+          <input type="radio" name="engineMode" value="gtx" checked />
+          <div>
+            <strong>Google Translate Web モード (APIキー不要・推奨)</strong>
+            <p><code>translate.googleapis.com/translate_a/single</code> で翻訳・品詞判定・読み・スペル補正を実行します。キャッシュ内蔵で通信量を最小化します。</p>
+          </div>
+        </label>
+
+        <label class="radio-card">
+          <input type="radio" name="engineMode" value="cloud_v2" />
+          <div>
+            <strong>Google Cloud Translation API v2 (公式APIキー)</strong>
+            <p><code>translation.googleapis.com/language/translate/v2</code> を使って公式Cloud枠で翻訳します。</p>
+          </div>
+        </label>
+
+        <div id="cloudKeySection" class="api-key-box hidden">
+          <label for="apiKeyInput" style="font-size:0.82rem;font-weight:800;">Google Cloud API Key</label>
+          <input id="apiKeyInput" type="password" class="sketch-box" placeholder="AIzaSy…" autocomplete="off" />
+          <label class="extract-toggle-label">
+            <input id="romajiAssistCheckbox" type="checkbox" checked />
+            <span>品詞・原形・ローマ字補助も併用する</span>
+          </label>
+        </div>
+
+        <div class="api-key-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:0.82rem;font-weight:800;">iPhone 接続・保存チェック</span>
+            <button id="runDiagBtn" class="util-btn" type="button">🔌 接続・保存テスト</button>
+          </div>
+          <p id="diagResultBox" class="hidden" style="margin:4px 0 0;font-size:0.78rem;line-height:1.45;color:var(--ink-soft);"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="saveSettingsBtn" class="save-modal-btn" type="button">保存して閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 調べる・覚える — Standalone iPhone PT-BR ↔ JP Translate Memo V2
+     * Solo client-side engine: Dual IndexedDB + localStorage, Offline PT-BR Core Lexicon,
+     * 3-Tier POS & Lemma Classifier, Sentence->Word Auto-Extractor, Offline Queue, Full Organizer.
+     */
+
+    const STORAGE_KEYS = {
+      STATE_V2: 'ptbr_jp_state_v2',
+      LEGACY_MEMOS: ['ptbr_jp_oboeru_v2', 'kotobloco_memos_v1'],
+      THEME: 'ptbr_jp_theme_v2',
+    };
+
+    const IDB_NAME = 'ptbr_jp_oboeru_db';
+    const IDB_STORE = 'kv';
+
+    const POS_LIST = ['動', '名', '形', '前', '副', '代', '接', '冠', '感', '数', '句'];
+    const POS_LABELS = {
+      動: '動詞 · Verbo',
+      名: '名詞 · Substantivo',
+      形: '形容詞 · Adjetivo',
+      前: '前置詞 · Preposição',
+      副: '副詞 · Advérbio',
+      代: '代名詞 · Pronome',
+      接: '接続詞 · Conjunção',
+      冠: '冠詞 · Artigo',
+      感: '感動詞 · Interjeição',
+      数: '数詞 · Numeral',
+      句: '表現 · Expressão',
+    };
+    const FUNCTION_POS = new Set(['冠', '前', '代', '接']);
+
+    const KANA_ONLY_REGEX = /^[\u3040-\u309f\u30a0-\u30ff\s・ー〜！？!?.,、。]+$/;
+    const JP_SCRIPT_REGEX = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+
+    // =========================================================
+    // Tier 1 Offline Core PT-BR Lexicon (0ms, 0 API requests!)
+    // Prevents isolated function-word mistranslations ("no", "a")
+    // =========================================================
+    const OFFLINE_PT_LEXICON = {
+      // 冠詞 (Articles)
+      o: { ja: 'その・定冠詞 (男単)', pos: '冠' },
+      a: { ja: 'その・定冠詞 (女単) / 〜へ', pos: '冠' },
+      os: { ja: 'その・定冠詞 (男複)', pos: '冠' },
+      as: { ja: 'その・定冠詞 (女複)', pos: '冠' },
+      um: { ja: 'ひとつの・不定冠詞 (男) / 1', pos: '冠' },
+      uma: { ja: 'ひとつの・不定冠詞 (女) / 1', pos: '冠' },
+      uns: { ja: 'いくつかの (男複)', pos: '冠' },
+      umas: { ja: 'いくつかの (女複)', pos: '冠' },
+
+      // 前置詞・縮約形 (Prepositions & Contractions)
+      de: { ja: '〜の・〜から', pos: '前' },
+      do: { ja: '〜の・〜から (de + o)', pos: '前', lemma: 'de + o' },
+      da: { ja: '〜の・〜から (de + a)', pos: '前', lemma: 'de + a' },
+      dos: { ja: '〜の・〜から (de + os)', pos: '前', lemma: 'de + os' },
+      das: { ja: '〜の・〜から (de + as)', pos: '前', lemma: 'de + as' },
+      dum: { ja: 'ある〜の (de + um)', pos: '前', lemma: 'de + um' },
+      duma: { ja: 'ある〜の (de + uma)', pos: '前', lemma: 'de + uma' },
+      dele: { ja: '彼の (de + ele)', pos: '前', lemma: 'de + ele' },
+      dela: { ja: '彼女の (de + ela)', pos: '前', lemma: 'de + ela' },
+      deles: { ja: '彼らの (de + eles)', pos: '前', lemma: 'de + eles' },
+      delas: { ja: '彼女らの (de + elas)', pos: '前', lemma: 'de + elas' },
+      deste: { ja: 'この〜の (de + este)', pos: '前', lemma: 'de + este' },
+      desta: { ja: 'この〜の (de + esta)', pos: '前', lemma: 'de + esta' },
+      disto: { ja: 'これの (de + isto)', pos: '前', lemma: 'de + isto' },
+      desse: { ja: 'その〜の (de + esse)', pos: '前', lemma: 'de + esse' },
+      dessa: { ja: 'その〜の (de + essa)', pos: '前', lemma: 'de + essa' },
+      disso: { ja: 'それの (de + isso)', pos: '前', lemma: 'de + isso' },
+      daquele: { ja: 'あの〜の (de + aquele)', pos: '前', lemma: 'de + aquele' },
+      daquela: { ja: 'あの〜の (de + aquela)', pos: '前', lemma: 'de + aquela' },
+      daquilo: { ja: 'あれの (de + aquilo)', pos: '前', lemma: 'de + aquilo' },
+      daqui: { ja: 'ここから (de + aqui)', pos: '副', lemma: 'de + aqui' },
+      daí: { ja: 'そこから・それで (de + aí)', pos: '副', lemma: 'de + aí' },
+      em: { ja: '〜で・〜の中に・〜に', pos: '前' },
+      no: { ja: '〜で・〜の中に (em + o)', pos: '前', lemma: 'em + o' },
+      na: { ja: '〜で・〜の中に (em + a)', pos: '前', lemma: 'em + a' },
+      nos: { ja: '〜で・〜に (em + os) / 私たちを', pos: '前', lemma: 'em + os' },
+      nas: { ja: '〜で・〜に (em + as)', pos: '前', lemma: 'em + as' },
+      num: { ja: 'ある〜の中で (em + um)', pos: '前', lemma: 'em + um' },
+      numa: { ja: 'ある〜の中で (em + uma)', pos: '前', lemma: 'em + uma' },
+      nele: { ja: '彼・その中に (em + ele)', pos: '前', lemma: 'em + ele' },
+      nela: { ja: '彼女・その中に (em + ela)', pos: '前', lemma: 'em + ela' },
+      neste: { ja: 'この〜で (em + este)', pos: '前', lemma: 'em + este' },
+      nesta: { ja: 'この〜で (em + esta)', pos: '前', lemma: 'em + esta' },
+      nesse: { ja: 'その〜で (em + esse)', pos: '前', lemma: 'em + esse' },
+      nessa: { ja: 'その〜で (em + essa)', pos: '前', lemma: 'em + essa' },
+      nisso: { ja: 'そのことに (em + isso)', pos: '前', lemma: 'em + isso' },
+      naquele: { ja: 'あの〜で (em + aquele)', pos: '前', lemma: 'em + aquele' },
+      naquela: { ja: 'あの〜で (em + aquela)', pos: '前', lemma: 'em + aquela' },
+      ao: { ja: '〜へ・〜に (a + o)', pos: '前', lemma: 'a + o' },
+      à: { ja: '〜へ・〜に (a + a)', pos: '前', lemma: 'a + a' },
+      aos: { ja: '〜へ・〜に (a + os)', pos: '前', lemma: 'a + os' },
+      às: { ja: '〜へ・〜に (a + as)', pos: '前', lemma: 'a + as' },
+      por: { ja: '〜によって・〜を通って・〜のために', pos: '前' },
+      pelo: { ja: '〜によって・〜を通って (por + o)', pos: '前', lemma: 'por + o' },
+      pela: { ja: '〜によって・〜を通って (por + a)', pos: '前', lemma: 'por + a' },
+      pelos: { ja: '〜によって (por + os)', pos: '前', lemma: 'por + os' },
+      pelas: { ja: '〜によって (por + as)', pos: '前', lemma: 'por + as' },
+      para: { ja: '〜のために・〜へ', pos: '前' },
+      pra: { ja: '〜へ・〜のために (para口語)', pos: '前', lemma: 'para' },
+      pro: { ja: '〜へ (para + o 口語)', pos: '前', lemma: 'para + o' },
+      pros: { ja: '〜へ (para + os 口語)', pos: '前', lemma: 'para + os' },
+      pras: { ja: '〜へ (para + as 口語)', pos: '前', lemma: 'para + as' },
+      com: { ja: '〜と一緒に・〜を持って', pos: '前' },
+      sem: { ja: '〜なしで', pos: '前' },
+      até: { ja: '〜まで・〜さえ', pos: '前' },
+      entre: { ja: '〜の間に', pos: '前' },
+      sobre: { ja: '〜について・〜の上に', pos: '前' },
+      contra: { ja: '〜に対して・反対して', pos: '前' },
+      desde: { ja: '〜以来・〜から', pos: '前' },
+      durante: { ja: '〜の間ずっと', pos: '前' },
+      após: { ja: '〜の後に', pos: '前' },
+      perante: { ja: '〜の前で', pos: '前' },
+      sob: { ja: '〜の下に', pos: '前' },
+
+      // 代名詞 (Pronouns)
+      eu: { ja: '私 (主語)', pos: '代' },
+      tu: { ja: '君 (主語)', pos: '代' },
+      você: { ja: 'あなた', pos: '代' },
+      cê: { ja: 'あなた (você口語)', pos: '代', lemma: 'você' },
+      vocês: { ja: 'あなたたち', pos: '代' },
+      ele: { ja: '彼・それ', pos: '代' },
+      ela: { ja: '彼女・それ', pos: '代' },
+      eles: { ja: '彼ら', pos: '代' },
+      elas: { ja: '彼女ら', pos: '代' },
+      nós: { ja: '私たち', pos: '代' },
+      me: { ja: '私を・私に', pos: '代' },
+      te: { ja: '君を・君に', pos: '代' },
+      se: { ja: '自分を (再帰) / もし〜なら', pos: '代' },
+      lhe: { ja: 'あなたに・彼/彼女に', pos: '代' },
+      lhes: { ja: '彼らに・あなたたちに', pos: '代' },
+      mim: { ja: '私 (前置詞の後)', pos: '代' },
+      comigo: { ja: '私と一緒に', pos: '代' },
+      contigo: { ja: '君と一緒に', pos: '代' },
+      conosco: { ja: '私たちと一緒に', pos: '代' },
+      meu: { ja: '私の (男)', pos: '代' },
+      minha: { ja: '私の (女)', pos: '代' },
+      meus: { ja: '私の (男複)', pos: '代' },
+      minhas: { ja: '私の (女複)', pos: '代' },
+      seu: { ja: 'あなたの・彼の (男)', pos: '代' },
+      sua: { ja: 'あなたの・彼女の (女)', pos: '代' },
+      seus: { ja: 'あなたの・彼の (複)', pos: '代' },
+      suas: { ja: 'あなたの・彼女の (複)', pos: '代' },
+      nosso: { ja: '私たちの (男)', pos: '代' },
+      nossa: { ja: '私たちの (女) / わあ！', pos: '代' },
+      este: { ja: 'この (男)', pos: '代' },
+      esta: { ja: 'この (女)', pos: '代' },
+      isto: { ja: 'これ', pos: '代' },
+      esse: { ja: 'その (男)', pos: '代' },
+      essa: { ja: 'その (女)', pos: '代' },
+      isso: { ja: 'それ', pos: '代' },
+      aquele: { ja: 'あの (男)', pos: '代' },
+      aquela: { ja: 'あの (女)', pos: '代' },
+      aquilo: { ja: 'あれ', pos: '代' },
+      tudo: { ja: 'すべて・全部', pos: '代' },
+      nada: { ja: '何も〜ない', pos: '代' },
+      algo: { ja: '何か', pos: '代' },
+      alguém: { ja: '誰か', pos: '代' },
+      ninguém: { ja: '誰も〜ない', pos: '代' },
+      todo: { ja: 'すべての (男)', pos: '代' },
+      toda: { ja: 'すべての (女)', pos: '代' },
+      todos: { ja: '全員・すべての', pos: '代' },
+      todas: { ja: 'すべての (女複)', pos: '代' },
+      outro: { ja: '他の・別の (男)', pos: '代' },
+      outra: { ja: '他の・別の (女)', pos: '代' },
+      cada: { ja: 'それぞれの・各', pos: '代' },
+      qualquer: { ja: 'どんな〜でも', pos: '代' },
+      quem: { ja: '誰', pos: '代' },
+      qual: { ja: 'どれ・どの', pos: '代' },
+      quais: { ja: 'どれら・どの (複)', pos: '代' },
+      quanto: { ja: 'いくら・どれほど', pos: '代' },
+
+      // 接続詞 (Conjunctions)
+      e: { ja: 'そして・〜と', pos: '接' },
+      mas: { ja: 'しかし・でも', pos: '接' },
+      porém: { ja: 'しかしながら', pos: '接' },
+      ou: { ja: 'または・あるいは', pos: '接' },
+      nem: { ja: '〜もまた…ない', pos: '接' },
+      porque: { ja: 'なぜなら・〜だから', pos: '接' },
+      pois: { ja: 'なぜなら・だから', pos: '接' },
+      portanto: { ja: 'したがって', pos: '接' },
+      que: { ja: '〜ということ・関係代名詞・何', pos: '接' },
+      quando: { ja: '〜のとき・いつ', pos: '接' },
+      enquanto: { ja: '〜する間に・一方で', pos: '接' },
+      embora: { ja: '〜だけれども', pos: '接' },
+      como: { ja: '〜のように・どうやって', pos: '接' },
+
+      // 副詞 (Adverbs)
+      não: { ja: 'いいえ・〜ない', pos: '副' },
+      sim: { ja: 'はい', pos: '副' },
+      já: { ja: 'もう・すでに', pos: '副' },
+      ainda: { ja: 'まだ・さらに', pos: '副' },
+      sempre: { ja: 'いつも', pos: '副' },
+      nunca: { ja: '決して〜ない', pos: '副' },
+      hoje: { ja: '今日', pos: '副' },
+      ontem: { ja: '昨日', pos: '副' },
+      amanhã: { ja: '明日', pos: '副' },
+      agora: { ja: '今', pos: '副' },
+      depois: { ja: '後で・それから', pos: '副' },
+      antes: { ja: '前に・以前に', pos: '副' },
+      cedo: { ja: '早く', pos: '副' },
+      tarde: { ja: '遅く / 午後', pos: '副' },
+      aqui: { ja: 'ここ', pos: '副' },
+      aí: { ja: 'そこ・それで', pos: '副' },
+      ali: { ja: 'あそこ', pos: '副' },
+      lá: { ja: 'あそこ・向こう', pos: '副' },
+      onde: { ja: 'どこ', pos: '副' },
+      longe: { ja: '遠くに', pos: '副' },
+      perto: { ja: '近くに', pos: '副' },
+      dentro: { ja: '中に', pos: '副' },
+      fora: { ja: '外に', pos: '副' },
+      muito: { ja: 'とても・たくさんの', pos: '副' },
+      muita: { ja: 'たくさんの (女)', pos: '形' },
+      pouco: { ja: '少し', pos: '副' },
+      mais: { ja: 'もっと・さらに', pos: '副' },
+      menos: { ja: 'より少なく', pos: '副' },
+      bem: { ja: 'よく・元気で', pos: '副' },
+      mal: { ja: '悪く', pos: '副' },
+      assim: { ja: 'このように・そうやって', pos: '副' },
+      só: { ja: 'ただ〜だけ・ひとりで', pos: '副' },
+      apenas: { ja: 'ただ〜だけ・ほんの', pos: '副' },
+      também: { ja: '〜もまた', pos: '副' },
+      talvez: { ja: 'たぶん・おそらく', pos: '副' },
+      quase: { ja: 'ほとんど', pos: '副' },
+      demais: { ja: '〜すぎる・とても', pos: '副' },
+
+      // 感動詞 (Interjections)
+      oi: { ja: 'やあ・こんにちは', pos: '感' },
+      olá: { ja: 'こんにちは', pos: '感' },
+      tchau: { ja: 'バイバイ・じゃあね', pos: '感' },
+      opa: { ja: 'おっと・やあ', pos: '感' },
+      eita: { ja: 'うわっ・おやまあ', pos: '感' },
+      ué: { ja: 'あれ？・なんで？', pos: '感' },
+      ufa: { ja: 'ふう・よかった', pos: '感' },
+      valeu: { ja: 'ありがとう (カジュアル)', pos: '感', lemma: 'valer' },
+      né: { ja: '〜だよね (não é)', pos: '感', lemma: 'não é' },
+      obrigado: { ja: 'ありがとう (男性話者)', pos: '感' },
+      obrigada: { ja: 'ありがとう (女性話者)', pos: '感' },
+      desculpa: { ja: 'すみません・ごめん', pos: '感', lemma: 'desculpar' },
+
+      // 数詞 (Numerals)
+      zero: { ja: '0・ゼロ', pos: '数' },
+      dois: { ja: '2 (男)', pos: '数' },
+      duas: { ja: '2 (女)', pos: '数' },
+      três: { ja: '3', pos: '数' },
+      quatro: { ja: '4', pos: '数' },
+      cinco: { ja: '5', pos: '数' },
+      seis: { ja: '6', pos: '数' },
+      sete: { ja: '7', pos: '数' },
+      oito: { ja: '8', pos: '数' },
+      nove: { ja: '9', pos: '数' },
+      dez: { ja: '10', pos: '数' },
+      cem: { ja: '100', pos: '数' },
+      mil: { ja: '1000', pos: '数' },
+      primeiro: { ja: '最初の・1番目', pos: '数' },
+      primeira: { ja: '最初の・1番目 (女)', pos: '数' },
+
+      // 高頻度不規則活用動詞 (Irregular Verb Forms -> Exact POS + Lemma!)
+      sou: { ja: '(私は)〜である', pos: '動', lemma: 'ser' },
+      é: { ja: '〜である・です', pos: '動', lemma: 'ser' },
+      somos: { ja: '(私たちは)〜である', pos: '動', lemma: 'ser' },
+      são: { ja: '〜である (複) / 聖〜', pos: '動', lemma: 'ser' },
+      era: { ja: '〜だった (半過去)', pos: '動', lemma: 'ser' },
+      foi: { ja: '〜だった / 行った', pos: '動', lemma: 'ser / ir' },
+      fui: { ja: '(私は)行った / 〜だった', pos: '動', lemma: 'ir / ser' },
+      fomos: { ja: '(私たちは)行った / 〜だった', pos: '動', lemma: 'ir / ser' },
+      foram: { ja: '行った / 〜だった (複)', pos: '動', lemma: 'ir / ser' },
+      estou: { ja: '(私は)〜にいる・状態だ', pos: '動', lemma: 'estar' },
+      tô: { ja: '(口語) 〜にいる・状態だ', pos: '動', lemma: 'estar' },
+      está: { ja: '〜にいる・ある・状態だ', pos: '動', lemma: 'estar' },
+      tá: { ja: '(口語) 〜にある・わかった', pos: '動', lemma: 'estar' },
+      estamos: { ja: '(私たちは)〜にいる', pos: '動', lemma: 'estar' },
+      estão: { ja: '〜にいる・ある (複)', pos: '動', lemma: 'estar' },
+      estava: { ja: '〜にいた・〜していた', pos: '動', lemma: 'estar' },
+      tava: { ja: '(口語) 〜にいた・していた', pos: '動', lemma: 'estar' },
+      estive: { ja: '(私は)〜にいた', pos: '動', lemma: 'estar' },
+      esteve: { ja: '〜にいた', pos: '動', lemma: 'estar' },
+      tenho: { ja: '(私は)持っている', pos: '動', lemma: 'ter' },
+      tem: { ja: '持っている・〜がある', pos: '動', lemma: 'ter' },
+      temos: { ja: '(私たちは)持っている', pos: '動', lemma: 'ter' },
+      tinha: { ja: '持っていた・あった', pos: '動', lemma: 'ter' },
+      tive: { ja: '(私は)持った・あった', pos: '動', lemma: 'ter' },
+      teve: { ja: 'あった・持った', pos: '動', lemma: 'ter' },
+      há: { ja: '〜がある・〜前に', pos: '動', lemma: 'haver' },
+      houve: { ja: '〜があった', pos: '動', lemma: 'haver' },
+      vou: { ja: '(私は)行く・〜するつもり', pos: '動', lemma: 'ir' },
+      vai: { ja: '行く・〜する', pos: '動', lemma: 'ir' },
+      vamos: { ja: '行こう・私たちは行く', pos: '動', lemma: 'ir' },
+      vão: { ja: '行く (複)', pos: '動', lemma: 'ir' },
+      venho: { ja: '(私は)来る', pos: '動', lemma: 'vir' },
+      vem: { ja: '来る', pos: '動', lemma: 'vir' },
+      veio: { ja: '来た', pos: '動', lemma: 'vir' },
+      faço: { ja: '(私は)する・作る', pos: '動', lemma: 'fazer' },
+      faz: { ja: 'する・作る', pos: '動', lemma: 'fazer' },
+      fiz: { ja: '(私は)した・作った', pos: '動', lemma: 'fazer' },
+      fez: { ja: 'した・作った', pos: '動', lemma: 'fazer' },
+      digo: { ja: '(私は)言う', pos: '動', lemma: 'dizer' },
+      diz: { ja: '言う', pos: '動', lemma: 'dizer' },
+      disse: { ja: '言った', pos: '動', lemma: 'dizer' },
+      posso: { ja: '(私は)できる・〜してよい', pos: '動', lemma: 'poder' },
+      pode: { ja: 'できる・〜してよい', pos: '動', lemma: 'poder' },
+      pude: { ja: '(私は)できた', pos: '動', lemma: 'poder' },
+      quero: { ja: '(私は)欲しい・〜したい', pos: '動', lemma: 'querer' },
+      quer: { ja: '欲しい・〜したい', pos: '動', lemma: 'querer' },
+      quis: { ja: '欲しかった・〜しようとした', pos: '動', lemma: 'querer' },
+      sei: { ja: '(私は)知っている', pos: '動', lemma: 'saber' },
+      sabe: { ja: '知っている', pos: '動', lemma: 'saber' },
+      soube: { ja: '知った', pos: '動', lemma: 'saber' },
+      vejo: { ja: '(私は)見る', pos: '動', lemma: 'ver' },
+      vê: { ja: '見る', pos: '動', lemma: 'ver' },
+      vi: { ja: '(私は)見た', pos: '動', lemma: 'ver' },
+      viu: { ja: '見た', pos: '動', lemma: 'ver' },
+      dou: { ja: '(私は)あげる', pos: '動', lemma: 'dar' },
+      dá: { ja: 'あげる・可能だ', pos: '動', lemma: 'dar' },
+      dei: { ja: '(私は)あげた', pos: '動', lemma: 'dar' },
+      deu: { ja: 'あげた・うまくいった', pos: '動', lemma: 'dar' },
+      acabei: { ja: '(〜し)終えた・〜したばかり', pos: '動', lemma: 'acabar' },
+      acabou: { ja: '終わった・〜したばかり', pos: '動', lemma: 'acabar' },
+      comi: { ja: '(私は)食べた', pos: '動', lemma: 'comer' },
+      comeu: { ja: '食べた', pos: '動', lemma: 'comer' },
+    };
+
+    const ENCLITIC_SUFFIXES = [
+      'me', 'te', 'se', 'lhe', 'lhes', 'nos', 'vos', 'lo', 'la', 'los', 'las', 'no', 'na', 'nos', 'nas', 'o', 'a', 'os', 'as',
+    ];
+
+    // Katakana Fuzzy Listening Phrase & Syllable Maps (Fixed loanwords + PT phonology)
+    const KANA_PT_PHRASE_MAP = [
+      ['オブリガード', 'obrigado'],
+      ['オブリガーダ', 'obrigada'],
+      ['トゥード ベン', 'tudo bem'],
+      ['トゥードベン', 'tudo bem'],
+      ['トード ベン', 'tudo bem'],
+      ['トゥド ベン', 'tudo bem'],
+      ['ボン ジーア', 'bom dia'],
+      ['ボンジーア', 'bom dia'],
+      ['ボン ジア', 'bom dia'],
+      ['ボア タルジ', 'boa tarde'],
+      ['ボアタルジ', 'boa tarde'],
+      ['ボア ノイチ', 'boa noite'],
+      ['ボアノイチ', 'boa noite'],
+      ['ポル ファヴォール', 'por favor'],
+      ['ポルファヴォール', 'por favor'],
+      ['コン リセンサ', 'com licença'],
+      ['コンリセンサ', 'com licença'],
+      ['デスクルパ', 'desculpa'],
+      ['ジスクルパ', 'desculpa'],
+      ['オンジ フィカ', 'onde fica'],
+      ['オンジフィカ', 'onde fica'],
+      ['クアント クスタ', 'quanto custa'],
+      ['クアントクスタ', 'quanto custa'],
+      ['コモ エスタ', 'como está'],
+      ['コモエスタ', 'como está'],
+      ['ター ボン', 'tá bom'],
+      ['タ ボン', 'tá bom'],
+      ['ナォン', 'não'],
+      ['ナオン', 'não'],
+      ['パォン ジ ケイジョ', 'pão de queijo'],
+      ['アテ ロゴ', 'até logo'],
+      ['アテ マイス', 'até mais'],
+      ['サウダージ', 'saudade'],
+      ['エウ コミ', 'eu comi'],
+      ['エウ ケロ', 'eu quero'],
+      ['リオ デ ジャネイロ', 'Rio de Janeiro'],
+      ['サン パウロ', 'São Paulo'],
+      ['ホーダ', 'roda'],
+      ['フア', 'rua'],
+    ];
+
+    const KATAKANA_DIGRAPHS = {
+      シェ: 'che', ジェ: 'je', チャ: 'tcha', チュ: 'tchu', チョ: 'tcho',
+      シャ: 'cha', シュ: 'chu', ショ: 'cho', ジャ: 'ja', ジュ: 'ju', ジョ: 'jo',
+      ニャ: 'nha', ニュ: 'nhu', ニョ: 'nho', リャ: 'lha', リュ: 'lhu', リョ: 'lho',
+      ファ: 'fa', フィ: 'fi', フェ: 'fe', フォ: 'fo',
+      ヴァ: 'va', ヴィ: 'vi', ヴェ: 've', ヴォ: 'vo',
+      ティ: 'ti', ディ: 'di', トゥ: 'tu', ドゥ: 'du',
+      クァ: 'qua', クォ: 'quo', グァ: 'gua',
+    };
+
+    const KATAKANA_MONO = {
+      ア: 'a', イ: 'i', ウ: 'u', エ: 'e', オ: 'o',
+      カ: 'ca', キ: 'qui', ク: 'cu', ケ: 'que', コ: 'co',
+      サ: 'sa', シ: 'si', ス: 'su', セ: 'se', ソ: 'so',
+      タ: 'ta', チ: 'te', ツ: 'tsu', テ: 'te', ト: 'to',
+      ナ: 'na', ニ: 'ni', ヌ: 'nu', ネ: 'ne', ノ: 'no',
+      ハ: 'ha', ヒ: 'hi', フ: 'fu', ヘ: 'he', ホ: 'ho',
+      マ: 'ma', ミ: 'mi', ム: 'mu', メ: 'me', モ: 'mo',
+      ヤ: 'ia', ユ: 'iu', ヨ: 'io',
+      ラ: 'ra', リ: 'ri', ル: 'r', レ: 're', ロ: 'ro',
+      ワ: 'ua', ヲ: 'o', ン: 'n',
+      ガ: 'ga', ギ: 'gui', グ: 'gu', ゲ: 'gue', ゴ: 'go',
+      ザ: 'za', ジ: 'de', ズ: 'zu', ゼ: 'ze', ゾ: 'zo',
+      ダ: 'da', ヂ: 'di', ヅ: 'du', デ: 'de', ド: 'do',
+      バ: 'ba', ビ: 'bi', ブ: 'bu', ベ: 'be', ボ: 'bo',
+      パ: 'pa', ピ: 'pi', プ: 'pu', ペ: 'pe', ポ: 'po',
+      ヴ: 'v', ァ: 'a', ィ: 'i', ゥ: 'u', ェ: 'e', ォ: 'o',
+    };
+
+    const STARTER_MEMOS = [
+      {
+        id: 'seed-sent-1',
+        type: 'sentence',
+        pt: 'Eu acabei de chegar do Japão.',
+        ja: '日本からついたばかりで',
+        romaji: 'Nihon kara tsuita bakari de',
+        pos: '句',
+        example: '',
+        examples: [],
+        pinned: false,
+        mastered: false,
+        orderIndex: 1,
+        dateLabel: '11/20',
+        createdAt: '2026-11-20T10:00:00.000Z',
+        updatedAt: '2026-11-20T10:00:00.000Z',
+      },
+      {
+        id: 'seed-word-1',
+        type: 'word',
+        pt: 'comer',
+        ja: 'たべる',
+        romaji: 'taberu',
+        pos: '動',
+        lemma: '',
+        example: 'Eu comi pão de queijo hoje.',
+        examples: ['Eu comi pão de queijo hoje.'],
+        pinned: false,
+        mastered: false,
+        orderIndex: 2,
+        dateLabel: '11/20',
+        createdAt: '2026-11-20T12:00:00.000Z',
+        updatedAt: '2026-11-20T12:00:00.000Z',
+      },
+      {
+        id: 'seed-word-2',
+        type: 'word',
+        pt: 'na / no',
+        ja: '〜で・〜の中に (em + a / o)',
+        romaji: '',
+        pos: '前',
+        lemma: 'em + a / o',
+        example: 'Estou no Brasil / Moro na cidade.',
+        examples: ['Estou no Brasil / Moro na cidade.'],
+        pinned: false,
+        mastered: false,
+        orderIndex: 3,
+        dateLabel: '11/21',
+        createdAt: '2026-11-21T09:30:00.000Z',
+        updatedAt: '2026-11-21T09:30:00.000Z',
+      },
+      {
+        id: 'seed-word-3',
+        type: 'word',
+        pt: 'bom / boa',
+        ja: 'いい・よい',
+        romaji: 'ii / yoi',
+        pos: '形',
+        lemma: '',
+        example: 'Boa tarde! Tudo bom?',
+        examples: ['Boa tarde! Tudo bom?'],
+        pinned: false,
+        mastered: false,
+        orderIndex: 4,
+        dateLabel: '11/23',
+        createdAt: '2026-11-23T10:30:00.000Z',
+        updatedAt: '2026-11-23T10:30:00.000Z',
+      },
+    ];
+
+    // =========================================================
+    // App State
+    // =========================================================
+    const state = {
+      memos: [],
+      wordCache: {},
+      settings: {
+        engineMode: 'gtx',
+        apiKey: '',
+        romajiAssist: true,
+        autoExtractWords: true,
+      },
+      mainTab: 'lookup',
+      subTab: 'sentence',
+      entryTypeMode: 'auto',
+      selectedPos: '名',
+      currentLemma: '',
+      currentRomaji: '',
+      lastDirection: 'jp-pt', // 'jp-pt' | 'pt-jp'
+      editingId: null,
+
+      // Organization & Filtering State
+      searchQuery: '',
+      sortMode: 'newest', // 'newest' | 'oldest' | 'custom' | 'alpha' | 'pos'
+      posFilter: null,
+      hideFunctionWords: false,
+      unlearnedOnly: false,
+      maskMode: 'none', // 'none' | 'pt' | 'jp'
+      bulkMode: false,
+      selectedIds: new Set(),
+      openPosPopoverId: null,
+
+      // Audio & Undo State
+      audioSlow: false,
+      voices: [],
+      undoSnapshot: null,
+      undoTimer: null,
+      sessionCache: new Map(),
+    };
+
+    let debounceTimer = null;
+    let activeAbort = null;
+    let recognitionInstance = null;
+    const ptCollator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
+
+    // =========================================================
+    // Dual Storage Engine (IndexedDB + localStorage Mirror)
+    // =========================================================
+    const StorageEngine = {
+      dbPromise: null,
+      writable: true,
+
+      openDB() {
+        if (this.dbPromise) return this.dbPromise;
+        if (!('indexedDB' in window)) return Promise.resolve(null);
+        this.dbPromise = new Promise((resolve) => {
+          try {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+        return this.dbPromise;
+      },
+
+      async readIDB(key) {
+        const db = await this.openDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      },
+
+      async writeIDB(key, val) {
+        const db = await this.openDB();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      },
+
+      async load() {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persist().catch(() => {});
+        }
+
+        let lsPayload = null;
+        try {
+          localStorage.setItem('__rw_test', '1');
+          localStorage.removeItem('__rw_test');
+          const raw = localStorage.getItem(STORAGE_KEYS.STATE_V2);
+          if (raw) lsPayload = JSON.parse(raw);
+        } catch (_) {
+          this.writable = false;
+        }
+
+        const idbPayload = await this.readIDB(STORAGE_KEYS.STATE_V2);
+        if (idbPayload) this.writable = true;
+
+        // Pick newest snapshot if both exist
+        let chosen = null;
+        if (lsPayload && idbPayload) {
+          chosen = (idbPayload.savedAt || 0) > (lsPayload.savedAt || 0) ? idbPayload : lsPayload;
+        } else {
+          chosen = idbPayload || lsPayload;
+        }
+
+        if (chosen && Array.isArray(chosen.memos)) {
+          return chosen;
+        }
+
+        // Migrate V1 data if present
+        for (const oldKey of STORAGE_KEYS.LEGACY_MEMOS) {
+          try {
+            const oldRaw = localStorage.getItem(oldKey);
+            if (oldRaw) {
+              const parsed = JSON.parse(oldRaw);
+              if (Array.isArray(parsed) && parsed.length) {
+                return { memos: parsed.map(normalizeMemoRecord), wordCache: {}, settings: {} };
+              }
+            }
+          } catch (_) {
+            // Continue
+          }
+        }
+
+        return null;
+      },
+
+      async save() {
+        const uiState = {
+          mainTab: state.mainTab,
+          subTab: state.subTab,
+          sortMode: state.sortMode,
+          posFilter: state.posFilter,
+          hideFunctionWords: state.hideFunctionWords,
+          unlearnedOnly: state.unlearnedOnly,
+          maskMode: state.maskMode,
+          searchQuery: state.searchQuery,
+          lastDirection: state.lastDirection,
+          draft: {
+            jp: els.jpInput ? els.jpInput.value : '',
+            pt: els.ptInput ? els.ptInput.value : '',
+            fuzzy: els.fuzzyInput ? els.fuzzyInput.value : '',
+            example: els.exampleInput ? els.exampleInput.value : '',
+            entryTypeMode: state.entryTypeMode,
+            selectedPos: state.selectedPos,
+            editingId: state.editingId,
+            romaji: state.currentRomaji,
+            lemma: state.currentLemma,
+          },
+        };
+        const payload = {
+          savedAt: Date.now(),
+          memos: state.memos,
+          wordCache: state.wordCache,
+          settings: state.settings,
+          uiState,
+        };
+        let lsOk = false;
+        try {
+          localStorage.setItem(STORAGE_KEYS.STATE_V2, JSON.stringify(payload));
+          lsOk = true;
+        } catch (_) {
+          // Quota or private mode; IndexedDB still backs up below
+        }
+        const idbOk = await this.writeIDB(STORAGE_KEYS.STATE_V2, payload);
+        this.writable = lsOk || idbOk;
+        updateSaveStatusBadge(this.writable, payload.savedAt);
+        return this.writable;
+      },
+    };
+
+    function normalizeMemoRecord(item, idx = 0) {
+      const type = item.type === 'word' ? 'word' : item.type === 'sentence' ? 'sentence' : inferEntryType(item.pt, item.ja);
+      const exSingle = String(item.example || item.note || '').trim();
+      const exArr = Array.isArray(item.examples) ? item.examples.filter(Boolean) : exSingle ? [exSingle] : [];
+      return {
+        id: item.id || `memo-${Date.now()}-${idx}`,
+        type,
+        pt: String(item.pt || '').trim(),
+        ja: String(item.ja || '').trim(),
+        romaji: String(item.romaji || '').trim(),
+        pos: POS_LIST.includes(item.pos) ? item.pos : classifyPtMorphology(String(item.pt || '')),
+        lemma: String(item.lemma || '').trim(),
+        example: exArr[0] || exSingle || '',
+        examples: exArr,
+        pinned: Boolean(item.pinned),
+        mastered: Boolean(item.mastered),
+        pendingTranslation: Boolean(item.pendingTranslation),
+        orderIndex: typeof item.orderIndex === 'number' ? item.orderIndex : idx + 1,
+        dateLabel: item.dateLabel || formatMonthDay(new Date(item.createdAt || Date.now())),
+        createdAt: item.createdAt || new Date().toISOString(),
+        updatedAt: item.updatedAt || new Date().toISOString(),
+      };
+    }
+
+    // =========================================================
+    // 3-Tier Automatic POS & PT-BR Morphological Classifier
+    // =========================================================
+    function mapGooglePosToKanji(posRaw, ptWord = '') {
+      const cleanPt = (ptWord || '').trim().toLowerCase();
+      if (OFFLINE_PT_LEXICON[cleanPt]) {
+        return OFFLINE_PT_LEXICON[cleanPt].pos;
+      }
+      const p = (posRaw || '').toLowerCase();
+      if (p.includes('動詞') || p.includes('verb') || p === 'verbo') return '動';
+      if (p.includes('前置') || p.includes('prep')) return '前';
+      if (p.includes('形容') || p.includes('adj')) return '形';
+      if (p.includes('副詞') || p.includes('adv')) return '副';
+      if (p.includes('代名') || p.includes('pron')) return '代';
+      if (p.includes('接続') || p.includes('conj')) return '接';
+      if (p.includes('冠詞') || p.includes('art')) return '冠';
+      if (p.includes('感動') || p.includes('感嘆') || p.includes('interj')) return '感';
+      if (p.includes('数詞') || p.includes('num')) return '数';
+      if (p.includes('名詞') || p.includes('noun') || p.includes('subst')) return '名';
+      if (p.includes('句') || p.includes('phrase')) return '句';
+      return null;
+    }
+
+    function classifyPtMorphology(wordRaw) {
+      const w = (wordRaw || '').trim().toLowerCase();
+      if (!w) return '名';
+      if (w.includes(' ') && !w.includes('/')) return '句';
+      if (OFFLINE_PT_LEXICON[w]) return OFFLINE_PT_LEXICON[w].pos;
+      if (/^\d+([.,]\d+)?(%|º|ª)?$/.test(w)) return '数';
+
+      // Adverb suffix
+      if (w.length > 6 && w.endsWith('mente')) return '副';
+
+      // Strong Noun suffixes (checked before verb endings!)
+      if (/(ção|ções|são|sões|dade|dades|ismo|ismos|ista|istas|mento|mentos|agem|agens|eza|ezas|ência|ências|ância|âncias|ura|uras|ice|ices)$/.test(w)) {
+        return '名';
+      }
+
+      // Strong Adjective suffixes
+      if (/(oso|osa|osos|osas|ável|áveis|ível|íveis|ivo|iva|ivos|ivas|ico|ica|icos|icas|eiro|eira|ento|enta)$/.test(w)) {
+        return '形';
+      }
+
+      // Verb infinitives, gerunds, and unambiguous finite conjugations
+      if (
+        w.length >= 4 &&
+        (/(ar|er|ir|or)$/.test(w) && !/(mar|lar|par|bar|cor|dor|flor|amor|valor|calor|melhor|pior|maior|menor|senhor|professor|motor|lugar|jantar|celular|mulher|colher)$/.test(w))
+      ) {
+        return '動';
+      }
+      if (w.length >= 5 && /(ando|endo|indo|aram|eram|iram|avam|iam|remos|ria|riam|sse|ssem|mos|ste)$/.test(w)) {
+        return '動';
+      }
+      if (w.length >= 4 && /(ei|ou|ava)$/.test(w)) {
+        return '動';
+      }
+
+      return '名';
+    }
+
+    // =========================================================
+    // PT-BR Sentence Tokenizer (Handles Clitics & Proper Nouns)
+    // =========================================================
+    function tokenizePortugueseSentence(sentence) {
+      const text = (sentence || '').trim();
+      if (!text) return [];
+
+      let rawMatches = [];
+      try {
+        rawMatches = [...text.matchAll(/[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*/gu)];
+      } catch (_) {
+        rawMatches = [...text.matchAll(/[A-Za-zÀ-ÖØ-öø-ÿ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿ]+)*/g)];
+      }
+
+      const seenNorm = new Set();
+      const results = [];
+
+      rawMatches.forEach((match, idx) => {
+        const rawToken = match[0];
+        if (!rawToken) return;
+
+        // Split verb+clitic like "encontrá-lo" or "diga-me" vs true compound like "segunda-feira"
+        let pieces = [rawToken];
+        if (rawToken.includes('-')) {
+          const parts = rawToken.split('-');
+          const lastLower = parts[parts.length - 1].toLowerCase();
+          if (parts.length === 2 && ENCLITIC_SUFFIXES.includes(lastLower)) {
+            pieces = [parts[0], parts[1]];
+          }
+        }
+
+        for (const piece of pieces) {
+          if (!piece) continue;
+          const lower = piece.toLowerCase();
+          // Preserve capitalization only if mid-sentence capitalized (proper noun like "Japão", "Brasil")
+          const isMidSentenceProper =
+            idx > 0 &&
+            piece[0] === piece[0].toUpperCase() &&
+            piece[0] !== piece[0].toLowerCase() &&
+            !OFFLINE_PT_LEXICON[lower];
+
+          const displayWord = isMidSentenceProper ? piece : lower;
+          if (seenNorm.has(lower)) continue;
+          seenNorm.add(lower);
+          results.push({ displayWord, normKey: lower });
+        }
+      });
+
+      return results;
+    }
+
+    // =========================================================
+    // あいまい ききとり (Fuzzy Phonetic Decoder)
+    // =========================================================
+    function hiraganaToKatakana(str) {
+      return str.replace(/[\u3041-\u3096]/g, (ch) =>
+        String.fromCharCode(ch.charCodeAt(0) + 0x60)
+      );
+    }
+
+    function kanaToApproximatePortuguese(input) {
+      let katakana = hiraganaToKatakana(input.trim()).replace(/\s+/g, ' ');
+      for (const [kanaPhrase, ptPhrase] of KANA_PT_PHRASE_MAP) {
+        katakana = katakana.split(kanaPhrase).join(ptPhrase);
+      }
+
+      let out = '';
+      let i = 0;
+      while (i < katakana.length) {
+        const two = katakana.slice(i, i + 2);
+        if (KATAKANA_DIGRAPHS[two]) {
+          out += KATAKANA_DIGRAPHS[two];
+          i += 2;
+          continue;
+        }
+        const ch = katakana[i];
+        if (ch === 'ー') {
+          i += 1;
+          continue;
+        }
+        if (ch === 'ッ') {
+          const next = katakana[i + 1];
+          const nextRom = KATAKANA_MONO[next] || '';
+          if (nextRom) out += nextRom[0];
+          i += 1;
+          continue;
+        }
+        out += KATAKANA_MONO[ch] !== undefined ? KATAKANA_MONO[ch] : ch;
+        i += 1;
+      }
+
+      // Word-final nasal adjustment ("ベン" -> "bem", "ボン" -> "bom")
+      return out
+        .replace(/on\b/g, 'om')
+        .replace(/en\b/g, 'em')
+        .trim();
+    }
+
+    // =========================================================
+    // Google Translate Network Engine (Timeout + Cache + Fallback)
+    // =========================================================
+    function parseGtxResponse(data, ptQuery = '') {
+      let translatedText = '';
+      let targetTranslit = '';
+      let sourceTranslit = '';
+      let spellCorrected = '';
+      let detectedPos = null;
+      let detectedLemma = '';
+      const alternatives = [];
+
+      if (data && Array.isArray(data.sentences)) {
+        for (const seg of data.sentences) {
+          if (seg.trans) translatedText += seg.trans;
+          if (seg.translit) targetTranslit += (targetTranslit ? ' ' : '') + seg.translit;
+          if (seg.src_translit) sourceTranslit += (sourceTranslit ? ' ' : '') + seg.src_translit;
+        }
+        if (Array.isArray(data.dict)) {
+          for (const entry of data.dict) {
+            const kanjiPos = mapGooglePosToKanji(entry.pos, ptQuery);
+            if (!detectedPos && kanjiPos) detectedPos = kanjiPos;
+            if (!detectedLemma && entry.base_form && entry.base_form.toLowerCase() !== ptQuery.toLowerCase()) {
+              detectedLemma = entry.base_form;
+            }
+            if (Array.isArray(entry.entry) && entry.entry[0]?.reverse_translation?.[0]) {
+              const rev = entry.entry[0].reverse_translation[0];
+              if (!detectedLemma && ptQuery && rev.toLowerCase() !== ptQuery.toLowerCase() && !rev.includes(' ')) {
+                detectedLemma = rev;
+              }
+            }
+            const terms = Array.isArray(entry.terms) ? entry.terms.slice(0, 5) : [];
+            for (const term of terms) {
+              alternatives.push({ pos: kanjiPos || entry.pos || '', term });
+            }
+          }
+        }
+        if (data.spell && data.spell.spell_res) {
+          spellCorrected = String(data.spell.spell_res).replace(/<[^>]+>/g, '');
+        }
+      }
+
+      return {
+        translatedText: translatedText.trim(),
+        romaji: (targetTranslit || sourceTranslit).trim(),
+        spellCorrected: spellCorrected.trim(),
+        detectedPos,
+        detectedLemma,
+        alternatives: alternatives.slice(0, 10),
+        detectedSrc: data?.src || '',
+      };
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8500) {
+      const controller = new AbortController();
+      const parentSignal = options.signal;
+      if (parentSignal) {
+        if (parentSignal.aborted) controller.abort();
+        else parentSignal.addEventListener('abort', () => controller.abort(), { once: true });
+      }
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function callGtx(text, sl, tl, signal) {
+      const params = new URLSearchParams({
+        client: 'gtx',
+        sl,
+        tl,
+        hl: 'ja',
+        dj: '1',
+        ie: 'UTF-8',
+        oe: 'UTF-8',
+        q: text,
+      });
+      const url = `https://translate.googleapis.com/translate_a/single?${params.toString()}&dt=t&dt=rm&dt=bd&dt=qca`;
+      const res = await fetchWithTimeout(url, {
+        method: 'GET',
+        signal,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      return parseGtxResponse(json, sl === 'pt' ? text : '');
+    }
+
+    async function callCloudV2(text, sl, tl, signal) {
+      const apiKey = state.settings.apiKey;
+      if (!apiKey) throw new Error('Cloud API v2 キーが未設定です（⚙ から設定してください）。');
+      const url = `https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(apiKey)}`;
+      const body = { q: text, target: tl, format: 'text' };
+      if (sl && sl !== 'auto') body.source = sl;
+
+      const res = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify(body),
+        signal,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `Cloud HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      const translatedText = json?.data?.translations?.[0]?.translatedText || '';
+
+      if (state.settings.romajiAssist) {
+        try {
+          const extra = await callGtx(text, sl, tl, signal);
+          return { ...extra, translatedText };
+        } catch (_) {
+          // Optional enrichment
+        }
+      }
+      return {
+        translatedText,
+        romaji: '',
+        spellCorrected: '',
+        detectedPos: null,
+        detectedLemma: '',
+        alternatives: [],
+        detectedSrc: '',
+      };
+    }
+
+    async function translateSmart(text, sl, tl, signal) {
+      const cacheKey = `${state.settings.engineMode}:${sl}:${tl}:${text}`;
+      if (state.sessionCache.has(cacheKey)) return state.sessionCache.get(cacheKey);
+
+      const res =
+        state.settings.engineMode === 'cloud_v2'
+          ? await callCloudV2(text, sl, tl, signal)
+          : await callGtx(text, sl, tl, signal);
+
+      state.sessionCache.set(cacheKey, res);
+      return res;
+    }
+
+    // Resolve single PT word -> { ja, pos, lemma, romaji } using 3-tier pipeline + persistent cache
+    async function resolveSinglePtWord(displayWord, normKey) {
+      // Tier 1: Built-in Offline Lexicon
+      if (OFFLINE_PT_LEXICON[normKey]) {
+        const lex = OFFLINE_PT_LEXICON[normKey];
+        return {
+          ja: lex.ja,
+          pos: lex.pos,
+          lemma: lex.lemma || '',
+          romaji: '',
+          pendingTranslation: false,
+        };
+      }
+
+      // Persistent Local Word Cache
+      if (state.wordCache[normKey] && state.wordCache[normKey].ja) {
+        return { ...state.wordCache[normKey], pendingTranslation: false };
+      }
+
+      try {
+        const res = await translateSmart(displayWord, 'pt', 'ja');
+        const cleanJa = res.alternatives?.[0]?.term || res.translatedText || '';
+        const pos =
+          res.detectedPos ||
+          mapGooglePosToKanji('', displayWord) ||
+          classifyPtMorphology(displayWord);
+        const resolved = {
+          ja: cleanJa,
+          pos,
+          lemma: res.detectedLemma || '',
+          romaji: res.romaji || '',
+        };
+        state.wordCache[normKey] = resolved;
+        return { ...resolved, pendingTranslation: false };
+      } catch (_) {
+        return {
+          ja: '',
+          pos: classifyPtMorphology(displayWord),
+          lemma: '',
+          romaji: '',
+          pendingTranslation: true,
+        };
+      }
+    }
+
+    // Offline Pending Queue Recovery
+    async function processPendingTranslations() {
+      const pendingItems = state.memos.filter((m) => m.pendingTranslation);
+      if (!pendingItems.length) return;
+
+      let updated = false;
+      for (const item of pendingItems) {
+        try {
+          if (item.pt && !item.ja) {
+            if (item.type === 'word') {
+              const r = await resolveSinglePtWord(item.pt, item.pt.toLowerCase());
+              if (!r.pendingTranslation && r.ja) {
+                item.ja = r.ja;
+                item.pos = r.pos || item.pos;
+                item.lemma = r.lemma || item.lemma;
+                item.pendingTranslation = false;
+                updated = true;
+              }
+            } else {
+              const r = await translateSmart(item.pt, 'pt', 'ja');
+              if (r.translatedText) {
+                item.ja = r.translatedText;
+                item.romaji = r.romaji || '';
+                item.pendingTranslation = false;
+                updated = true;
+              }
+            }
+          } else if (item.ja && !item.pt) {
+            const r = await translateSmart(item.ja, 'ja', 'pt');
+            if (r.translatedText) {
+              item.pt = r.translatedText;
+              item.pendingTranslation = false;
+              updated = true;
+            }
+          }
+        } catch (_) {
+          // Retry next time online
+        }
+      }
+
+      if (updated) {
+        await StorageEngine.save();
+        renderMemorizeView();
+      }
+    }
+
+    // =========================================================
+    // DOM References
+    // =========================================================
+    const els = {
+      netDot: document.getElementById('netDot'),
+      netStatusLabel: document.getElementById('netStatusLabel'),
+      engineStatusText: document.getElementById('engineStatusText'),
+      saveStatusLabel: document.getElementById('saveStatusLabel'),
+      slowAudioBtn: document.getElementById('slowAudioBtn'),
+      audioSpeedLabel: document.getElementById('audioSpeedLabel'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      exportMenuBtn: document.getElementById('exportMenuBtn'),
+      exportDropdown: document.getElementById('exportDropdown'),
+      shareBackupBtn: document.getElementById('shareBackupBtn'),
+      importJsonInput: document.getElementById('importJsonInput'),
+      settingsBtn: document.getElementById('settingsBtn'),
+      sandboxWarning: document.getElementById('sandboxWarning'),
+
+      mainTabBtns: document.querySelectorAll('[data-main-tab]'),
+      totalMemoBadge: document.getElementById('totalMemoBadge'),
+      lookupView: document.getElementById('lookupView'),
+      memorizeView: document.getElementById('memorizeView'),
+
+      jpInput: document.getElementById('jpInput'),
+      jpRomajiHint: document.getElementById('jpRomajiHint'),
+      speakJpBtn: document.getElementById('speakJpBtn'),
+      copyJpBtn: document.getElementById('copyJpBtn'),
+
+      fuzzyInput: document.getElementById('fuzzyInput'),
+      fuzzyResolvedHint: document.getElementById('fuzzyResolvedHint'),
+      micLangSelect: document.getElementById('micLangSelect'),
+      micListenBtn: document.getElementById('micListenBtn'),
+
+      swapTranslateBtn: document.getElementById('swapTranslateBtn'),
+      liveTranslateStatus: document.getElementById('liveTranslateStatus'),
+      openGTranslateLink: document.getElementById('openGTranslateLink'),
+
+      ptInput: document.getElementById('ptInput'),
+      speakPtBtn: document.getElementById('speakPtBtn'),
+      copyPtBtn: document.getElementById('copyPtBtn'),
+      clearLookupBtn: document.getElementById('clearLookupBtn'),
+      saveOboeruBtn: document.getElementById('saveOboeruBtn'),
+
+      dictDrawer: document.getElementById('dictDrawer'),
+      dictChips: document.getElementById('dictChips'),
+
+      typePills: document.querySelectorAll('[data-entry-type]'),
+      autoTypePreview: document.getElementById('autoTypePreview'),
+      extractWordsLabel: document.getElementById('extractWordsLabel'),
+      autoExtractCheckbox: document.getElementById('autoExtractCheckbox'),
+      posSelectorWrap: document.getElementById('posSelectorWrap'),
+      posBtns: document.querySelectorAll('[data-pos]'),
+      exampleInput: document.getElementById('exampleInput'),
+      editingBadge: document.getElementById('editingBadge'),
+      cancelEditBtn: document.getElementById('cancelEditBtn'),
+
+      toastBanner: document.getElementById('toastBanner'),
+      errorBanner: document.getElementById('errorBanner'),
+
+      subTabBtns: document.querySelectorAll('[data-sub-tab]'),
+      sentenceCountBadge: document.getElementById('sentenceCountBadge'),
+      wordCountBadge: document.getElementById('wordCountBadge'),
+      searchInput: document.getElementById('searchInput'),
+      sortSelect: document.getElementById('sortSelect'),
+      maskBtns: document.querySelectorAll('[data-mask]'),
+      hideFuncWordsBtn: document.getElementById('hideFuncWordsBtn'),
+      unlearnedOnlyBtn: document.getElementById('unlearnedOnlyBtn'),
+      bulkModeBtn: document.getElementById('bulkModeBtn'),
+
+      bulkBar: document.getElementById('bulkBar'),
+      bulkCountLabel: document.getElementById('bulkCountLabel'),
+      bulkSelectAllBtn: document.getElementById('bulkSelectAllBtn'),
+      bulkLearnedBtn: document.getElementById('bulkLearnedBtn'),
+      bulkPosSelect: document.getElementById('bulkPosSelect'),
+      dedupeBtn: document.getElementById('dedupeBtn'),
+      bulkDeleteBtn: document.getElementById('bulkDeleteBtn'),
+
+      posFilterBar: document.getElementById('posFilterBar'),
+      sentenceList: document.getElementById('sentenceList'),
+      wordList: document.getElementById('wordList'),
+
+      undoBar: document.getElementById('undoBar'),
+      undoMessage: document.getElementById('undoMessage'),
+      undoBtn: document.getElementById('undoBtn'),
+
+      settingsModal: document.getElementById('settingsModal'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      engineRadios: document.querySelectorAll('input[name="engineMode"]'),
+      cloudKeySection: document.getElementById('cloudKeySection'),
+      apiKeyInput: document.getElementById('apiKeyInput'),
+      romajiAssistCheckbox: document.getElementById('romajiAssistCheckbox'),
+      runDiagBtn: document.getElementById('runDiagBtn'),
+      diagResultBox: document.getElementById('diagResultBox'),
+      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+    };
+
+    // =========================================================
+    // Live Lookup Handlers (IME-Safe!)
+    // =========================================================
+    function updateGTranslateLink(sl, tl, text) {
+      els.openGTranslateLink.href = `https://translate.google.com/?sl=${sl}&tl=${tl}&text=${encodeURIComponent(
+        text || ''
+      )}&op=translate`;
+    }
+
+    function setRomajiDisplay(romaji) {
+      state.currentRomaji = romaji || '';
+      if (state.currentRomaji) {
+        els.jpRomajiHint.textContent = `読み: ${state.currentRomaji}`;
+        els.jpRomajiHint.classList.remove('hidden');
+      } else {
+        els.jpRomajiHint.textContent = '';
+        els.jpRomajiHint.classList.add('hidden');
+      }
+    }
+
+    async function handleJpLookup() {
+      state.lastDirection = 'jp-pt';
+      const text = els.jpInput.value.trim();
+      hideError();
+      els.fuzzyResolvedHint.classList.add('hidden');
+      updateGTranslateLink('ja', 'pt', text);
+
+      if (!text) {
+        els.ptInput.value = '';
+        state.currentLemma = '';
+        setRomajiDisplay('');
+        renderAlternatives([], 'pt');
+        refreshSaveModeUI();
+        return;
+      }
+
+      if (activeAbort) activeAbort.abort();
+      activeAbort = new AbortController();
+      els.liveTranslateStatus.textContent = '翻訳中…';
+
+      try {
+        const res = await translateSmart(text, 'ja', 'pt', activeAbort.signal);
+        els.ptInput.value = res.translatedText;
+        setRomajiDisplay(res.romaji);
+        const autoPos =
+          res.detectedPos ||
+          mapGooglePosToKanji('', res.translatedText) ||
+          classifyPtMorphology(res.translatedText);
+        setSelectedPos(autoPos);
+        state.currentLemma = res.detectedLemma || OFFLINE_PT_LEXICON[res.translatedText.toLowerCase()]?.lemma || '';
+        renderAlternatives(res.alternatives, 'pt');
+        refreshSaveModeUI();
+        els.liveTranslateStatus.textContent = '日本語 → ポルトガル語';
+        scheduleDraftSave();
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        els.liveTranslateStatus.textContent = '通信エラー';
+        const extraHint = location.protocol === 'file:'
+          ? '（ファイルプレビューでは通信がブロックされる場合があります。Safariで開くか「⚙ → 接続・保存テスト」を確認してください）'
+          : '（オフライン保存は可能です）';
+        showError(`翻訳できませんでした (${err.message})${extraHint}`);
+      }
+    }
+
+    async function handlePtLookup() {
+      state.lastDirection = 'pt-jp';
+      const text = els.ptInput.value.trim();
+      hideError();
+      els.fuzzyResolvedHint.classList.add('hidden');
+      updateGTranslateLink('pt', 'ja', text);
+
+      if (!text) {
+        els.jpInput.value = '';
+        state.currentLemma = '';
+        setRomajiDisplay('');
+        renderAlternatives([], 'jp');
+        refreshSaveModeUI();
+        return;
+      }
+
+      const lower = text.toLowerCase();
+      if (activeAbort) activeAbort.abort();
+      activeAbort = new AbortController();
+      els.liveTranslateStatus.textContent = '翻訳中…';
+
+      try {
+        const res = await translateSmart(text, 'pt', 'ja', activeAbort.signal);
+        els.jpInput.value = OFFLINE_PT_LEXICON[lower]?.ja && text.length <= 3
+          ? `${res.translatedText} (${OFFLINE_PT_LEXICON[lower].ja})`
+          : res.translatedText;
+        setRomajiDisplay(res.romaji);
+        const autoPos =
+          OFFLINE_PT_LEXICON[lower]?.pos ||
+          res.detectedPos ||
+          classifyPtMorphology(text);
+        setSelectedPos(autoPos);
+        state.currentLemma = res.detectedLemma || OFFLINE_PT_LEXICON[lower]?.lemma || '';
+        renderAlternatives(res.alternatives, 'jp');
+        refreshSaveModeUI();
+        els.liveTranslateStatus.textContent = 'ポルトガル語 → 日本語';
+        scheduleDraftSave();
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        if (OFFLINE_PT_LEXICON[lower]) {
+          els.jpInput.value = OFFLINE_PT_LEXICON[lower].ja;
+          setSelectedPos(OFFLINE_PT_LEXICON[lower].pos);
+          state.currentLemma = OFFLINE_PT_LEXICON[lower].lemma || '';
+          refreshSaveModeUI();
+          els.liveTranslateStatus.textContent = '内蔵辞書ヒット (オフライン)';
+          return;
+        }
+        setSelectedPos(classifyPtMorphology(text));
+        els.liveTranslateStatus.textContent = '通信エラー';
+        const extraHint = location.protocol === 'file:'
+          ? '（ファイルプレビューでは通信がブロックされる場合があります。Safariで開くか「⚙ → 接続・保存テスト」を確認してください）'
+          : '（オフライン保存は可能です）';
+        showError(`翻訳できませんでした (${err.message})${extraHint}`);
+      }
+    }
+
+    async function handleFuzzyLookup() {
+      const raw = els.fuzzyInput.value.trim();
+      hideError();
+      if (!raw) {
+        els.fuzzyResolvedHint.classList.add('hidden');
+        return;
+      }
+
+      if (activeAbort) activeAbort.abort();
+      activeAbort = new AbortController();
+      els.liveTranslateStatus.textContent = 'ききとり解析中…';
+
+      try {
+        if (KANA_ONLY_REGEX.test(raw)) {
+          const approxPt = kanaToApproximatePortuguese(raw);
+          const pass1 = await translateSmart(approxPt, 'pt', 'ja', activeAbort.signal);
+          // Also check r-initial fallback if h-initial had no spell match (e.g., PT initial 'r' heard as Japanese 'h')
+          let bestPt = pass1.spellCorrected || approxPt;
+          if (!pass1.spellCorrected && /^h[aeiou]/i.test(approxPt)) {
+            const rCandidate = 'r' + approxPt.slice(1);
+            const rPass = await translateSmart(rCandidate, 'pt', 'ja', activeAbort.signal);
+            if (rPass.spellCorrected || (rPass.alternatives && rPass.alternatives.length > (pass1.alternatives?.length || 0))) {
+              bestPt = rPass.spellCorrected || rCandidate;
+            }
+          }
+          const finalRes = bestPt !== approxPt
+            ? await translateSmart(bestPt, 'pt', 'ja', activeAbort.signal)
+            : pass1;
+
+          els.ptInput.value = bestPt;
+          els.jpInput.value = finalRes.translatedText;
+          setRomajiDisplay(finalRes.romaji);
+          els.fuzzyResolvedHint.textContent = `✦ 聞き取り変換: 「${raw}」 → "${bestPt}"`;
+          els.fuzzyResolvedHint.classList.remove('hidden');
+
+          const autoPos =
+            OFFLINE_PT_LEXICON[bestPt.toLowerCase()]?.pos ||
+            finalRes.detectedPos ||
+            classifyPtMorphology(bestPt);
+          setSelectedPos(autoPos);
+          state.currentLemma = finalRes.detectedLemma || '';
+          renderAlternatives(finalRes.alternatives, 'jp');
+          updateGTranslateLink('pt', 'ja', bestPt);
+          state.lastDirection = 'pt-jp';
+          refreshSaveModeUI();
+          els.liveTranslateStatus.textContent = 'ききとり → 日本語';
+        } else if (JP_SCRIPT_REGEX.test(raw)) {
+          els.jpInput.value = raw;
+          await handleJpLookup();
+        } else {
+          const probe = await translateSmart(raw, 'auto', 'ja', activeAbort.signal);
+          if (probe.detectedSrc === 'ja') {
+            const jaRes = await translateSmart(raw, 'ja', 'pt', activeAbort.signal);
+            els.jpInput.value = probe.translatedText || raw;
+            els.ptInput.value = jaRes.translatedText;
+            els.fuzzyResolvedHint.textContent = `✦ ローマ字聞き取り (JP): "${raw}"`;
+            els.fuzzyResolvedHint.classList.remove('hidden');
+            state.lastDirection = 'jp-pt';
+          } else {
+            const ptCheck = await translateSmart(raw, 'pt', 'ja', activeAbort.signal);
+            const bestPt = ptCheck.spellCorrected || raw;
+            const finalRes = bestPt !== raw
+              ? await translateSmart(bestPt, 'pt', 'ja', activeAbort.signal)
+              : ptCheck;
+
+            els.ptInput.value = bestPt;
+            els.jpInput.value = finalRes.translatedText;
+            setRomajiDisplay(finalRes.romaji);
+            if (bestPt.toLowerCase() !== raw.toLowerCase()) {
+              els.fuzzyResolvedHint.textContent = `✦ スペル補正: "${raw}" → "${bestPt}"`;
+              els.fuzzyResolvedHint.classList.remove('hidden');
+            } else {
+              els.fuzzyResolvedHint.classList.add('hidden');
+            }
+            const autoPos =
+              OFFLINE_PT_LEXICON[bestPt.toLowerCase()]?.pos ||
+              finalRes.detectedPos ||
+              classifyPtMorphology(bestPt);
+            setSelectedPos(autoPos);
+            renderAlternatives(finalRes.alternatives, 'jp');
+            state.lastDirection = 'pt-jp';
+          }
+          refreshSaveModeUI();
+          els.liveTranslateStatus.textContent = 'ききとり解析完了';
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        if (KANA_ONLY_REGEX.test(raw)) {
+          const approx = kanaToApproximatePortuguese(raw);
+          els.ptInput.value = approx;
+          els.fuzzyResolvedHint.textContent = `✦ オフライン仮変換: "${approx}"`;
+          els.fuzzyResolvedHint.classList.remove('hidden');
+        }
+        showError(`ききとり変換エラー: ${err.message}`);
+      }
+    }
+
+    function renderAlternatives(alternatives, targetField) {
+      els.dictChips.innerHTML = '';
+      if (!alternatives || !alternatives.length) {
+        els.dictDrawer.classList.add('hidden');
+        return;
+      }
+      els.dictDrawer.classList.remove('hidden');
+      for (const item of alternatives) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dict-chip';
+        if (item.pos) {
+          const span = document.createElement('span');
+          span.className = 'dict-pos-tag';
+          span.textContent = `[${item.pos}]`;
+          btn.appendChild(span);
+        }
+        btn.appendChild(document.createTextNode(item.term));
+        btn.addEventListener('click', () => {
+          if (targetField === 'pt') els.ptInput.value = item.term;
+          else els.jpInput.value = item.term;
+          if (POS_LIST.includes(item.pos)) setSelectedPos(item.pos);
+          refreshSaveModeUI();
+        });
+        els.dictChips.appendChild(btn);
+      }
+    }
+
+    // =========================================================
+    // Save (覚) + Automatic Sentence->Word Extraction & Dedupe
+    // =========================================================
+    function inferEntryType(ptText, jpText) {
+      const cleanPt = (ptText || '').trim();
+      if (!cleanPt) {
+        return (jpText || '').trim().length <= 7 ? 'word' : 'sentence';
+      }
+      const hasSentencePunct = /[.!?！？。]$/.test(cleanPt);
+      const words = cleanPt.replace(/\s*\/\s*/g, '/').split(/\s+/).filter(Boolean);
+      if (!hasSentencePunct && words.length <= 2 && cleanPt.length <= 24) {
+        return 'word';
+      }
+      return 'sentence';
+    }
+
+    function getResolvedEntryType() {
+      if (state.entryTypeMode !== 'auto') return state.entryTypeMode;
+      return inferEntryType(els.ptInput.value, els.jpInput.value);
+    }
+
+    function refreshSaveModeUI() {
+      const inferred = inferEntryType(els.ptInput.value, els.jpInput.value);
+      els.autoTypePreview.textContent = inferred === 'word' ? '(単語)' : '(文)';
+      const activeType = getResolvedEntryType();
+      els.posSelectorWrap.classList.toggle('hidden', activeType === 'sentence');
+      els.extractWordsLabel.classList.toggle('hidden', activeType !== 'sentence');
+    }
+
+    function setSelectedPos(pos) {
+      const valid = POS_LIST.includes(pos) ? pos : '名';
+      state.selectedPos = valid;
+      els.posBtns.forEach((b) => b.classList.toggle('active', b.dataset.pos === valid));
+    }
+
+    function formatMonthDay(d = new Date()) {
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function nextOrderIndex() {
+      let maxOrder = 0;
+      for (const m of state.memos) {
+        if ((m.orderIndex || 0) > maxOrder) maxOrder = m.orderIndex;
+      }
+      return maxOrder + 1;
+    }
+
+    async function extractAndSaveWordsFromSentence(sentencePt, dateLabel, nowIso) {
+      const tokens = tokenizePortugueseSentence(sentencePt);
+      if (!tokens.length) return { added: 0, merged: 0 };
+
+      let added = 0;
+      let merged = 0;
+      const toResolveOnline = [];
+
+      for (const { displayWord, normKey } of tokens) {
+        // Anti-Repetition check against existing words
+        const existing = state.memos.find(
+          (m) => m.type === 'word' && m.pt.trim().toLowerCase() === normKey
+        );
+
+        if (existing) {
+          if (!Array.isArray(existing.examples)) {
+            existing.examples = existing.example ? [existing.example] : [];
+          }
+          if (!existing.examples.includes(sentencePt)) {
+            existing.examples.unshift(sentencePt);
+            if (existing.examples.length > 5) existing.examples.length = 5;
+          }
+          if (!existing.example) existing.example = sentencePt;
+          existing.updatedAt = nowIso;
+          merged += 1;
+          continue;
+        }
+
+        // Check fast offline/cached resolution first
+        if (OFFLINE_PT_LEXICON[normKey] || state.wordCache[normKey]?.ja) {
+          const fast = await resolveSinglePtWord(displayWord, normKey);
+          state.memos.unshift({
+            id: `word-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            type: 'word',
+            pt: displayWord,
+            ja: fast.ja,
+            romaji: fast.romaji || '',
+            pos: fast.pos,
+            lemma: fast.lemma || '',
+            example: sentencePt,
+            examples: [sentencePt],
+            pinned: false,
+            mastered: false,
+            pendingTranslation: false,
+            orderIndex: nextOrderIndex(),
+            dateLabel,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          });
+          added += 1;
+        } else {
+          // Insert placeholder immediately, then resolve in throttled batch
+          const newId = `word-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          const newEntry = {
+            id: newId,
+            type: 'word',
+            pt: displayWord,
+            ja: navigator.onLine ? '翻訳中…' : '',
+            romaji: '',
+            pos: classifyPtMorphology(displayWord),
+            lemma: '',
+            example: sentencePt,
+            examples: [sentencePt],
+            pinned: false,
+            mastered: false,
+            pendingTranslation: !navigator.onLine,
+            orderIndex: nextOrderIndex(),
+            dateLabel,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          };
+          state.memos.unshift(newEntry);
+          toResolveOnline.push({ entry: newEntry, displayWord, normKey });
+          added += 1;
+        }
+      }
+
+      await StorageEngine.save();
+      renderMemorizeView();
+
+      // Throttled batch resolution (3 at a time) for uncached words
+      if (toResolveOnline.length > 0 && navigator.onLine) {
+        const BATCH_SIZE = 3;
+        for (let i = 0; i < toResolveOnline.length; i += BATCH_SIZE) {
+          const chunk = toResolveOnline.slice(i, i + BATCH_SIZE);
+          await Promise.all(
+            chunk.map(async ({ entry, displayWord, normKey }) => {
+              const resolved = await resolveSinglePtWord(displayWord, normKey);
+              entry.ja = resolved.ja || '';
+              entry.pos = resolved.pos || entry.pos;
+              entry.lemma = resolved.lemma || '';
+              entry.romaji = resolved.romaji || '';
+              entry.pendingTranslation = resolved.pendingTranslation;
+            })
+          );
+          await StorageEngine.save();
+          renderMemorizeView();
+        }
+      }
+
+      return { added, merged };
+    }
+
+    async function saveCurrentEntry() {
+      const pt = els.ptInput.value.trim();
+      const ja = els.jpInput.value.trim();
+      const example = els.exampleInput.value.trim();
+      hideError();
+
+      if (!pt && !ja) {
+        showError('日本語またはポルトガル語を入力してから「覚」を押してください。');
+        return;
+      }
+
+      const entryType = getResolvedEntryType();
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const dateLabel = formatMonthDay(now);
+
+      if (state.editingId) {
+        const idx = state.memos.findIndex((m) => m.id === state.editingId);
+        if (idx !== -1) {
+          const prev = state.memos[idx];
+          const nextExamples = example
+            ? [example, ...(prev.examples || []).filter((x) => x !== example)].slice(0, 5)
+            : prev.examples || [];
+          state.memos[idx] = {
+            ...prev,
+            type: entryType,
+            pt,
+            ja,
+            romaji: state.currentRomaji || prev.romaji || '',
+            pos: entryType === 'word' ? state.selectedPos : '句',
+            lemma: state.currentLemma || prev.lemma || '',
+            example,
+            examples: nextExamples,
+            pendingTranslation: !pt || !ja,
+            updatedAt: nowIso,
+          };
+        }
+        clearLookupComposer();
+        await StorageEngine.save();
+        renderMemorizeView();
+        showToast('✓ メモを更新しました');
+        return;
+      }
+
+      // Deduplicate before adding
+      const normPt = pt.toLowerCase();
+      if (pt) {
+        const dup = state.memos.find(
+          (m) => m.type === entryType && m.pt.trim().toLowerCase() === normPt
+        );
+        if (dup) {
+          if (example) {
+            dup.examples = [example, ...(dup.examples || []).filter((e) => e !== example)].slice(0, 5);
+            dup.example = example;
+          }
+          if (ja && !dup.ja) dup.ja = ja;
+          dup.updatedAt = nowIso;
+          clearLookupComposer();
+          await StorageEngine.save();
+          renderMemorizeView();
+          showToast(`✓ 既存の「${dup.pt}」を更新しました (重複防止)`);
+          return;
+        }
+      }
+
+      // Save new entry
+      const autoPos = entryType === 'word'
+        ? state.selectedPos || classifyPtMorphology(pt)
+        : '句';
+
+      const newMemo = {
+        id: `memo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: entryType,
+        pt,
+        ja,
+        romaji: state.currentRomaji || '',
+        pos: autoPos,
+        lemma: entryType === 'word' ? state.currentLemma || '' : '',
+        example,
+        examples: example ? [example] : [],
+        pinned: false,
+        mastered: false,
+        pendingTranslation: !pt || !ja,
+        orderIndex: nextOrderIndex(),
+        dateLabel,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      state.memos.unshift(newMemo);
+      clearLookupComposer();
+      await StorageEngine.save();
+      renderMemorizeView();
+
+      // Requirement 2: When saving a Sentence (文), auto-extract its words into 単語 with original sentence as 例!
+      if (entryType === 'sentence' && pt && state.settings.autoExtractWords) {
+        showToast('✓ 文を保存し、文中の単語を自動解析中…');
+        const { added, merged } = await extractAndSaveWordsFromSentence(pt, dateLabel, nowIso);
+        const detail = [
+          added ? `新出単語 ${added}件追加` : '',
+          merged ? `既存単語 ${merged}件に例文連結` : '',
+        ].filter(Boolean).join('・');
+        showToast(`✓ 「文」を保存しました${detail ? ` (${detail})` : ''}`);
+      } else {
+        showToast(`✓ 「覚える › ${entryType === 'word' ? '単語' : '文'}」に保存しました`);
+      }
+    }
+
+    function clearLookupComposer() {
+      state.editingId = null;
+      state.currentLemma = '';
+      state.selectedPos = '名'; // Reset cleanly so no POS leaks to next word!
+      setRomajiDisplay('');
+      els.jpInput.value = '';
+      els.ptInput.value = '';
+      els.fuzzyInput.value = '';
+      els.exampleInput.value = '';
+      els.fuzzyResolvedHint.classList.add('hidden');
+      els.editingBadge.classList.add('hidden');
+      els.cancelEditBtn.classList.add('hidden');
+
+      state.entryTypeMode = 'auto';
+      els.typePills.forEach((p) => p.classList.toggle('active', p.dataset.entryType === 'auto'));
+      setSelectedPos('名');
+      renderAlternatives([], 'jp');
+      refreshSaveModeUI();
+    }
+
+    function loadMemoForEdit(memo) {
+      state.editingId = memo.id;
+      state.mainTab = 'lookup';
+      syncMainTabUI();
+
+      els.jpInput.value = memo.ja || '';
+      els.ptInput.value = memo.pt || '';
+      els.fuzzyInput.value = '';
+      els.exampleInput.value = memo.example || '';
+      state.currentLemma = memo.lemma || '';
+      setRomajiDisplay(memo.romaji || '');
+
+      state.entryTypeMode = memo.type === 'word' ? 'word' : 'sentence';
+      els.typePills.forEach((p) => p.classList.toggle('active', p.dataset.entryType === state.entryTypeMode));
+      setSelectedPos(memo.pos || '名');
+      refreshSaveModeUI();
+
+      els.editingBadge.classList.remove('hidden');
+      els.cancelEditBtn.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      els.ptInput.focus();
+    }
+
+    // =========================================================
+    // Organization: Delete + Undo, Reorder, Inline POS, Dedupe
+    // =========================================================
+    function triggerUndoableChange(previousMemos, message) {
+      state.undoSnapshot = JSON.parse(JSON.stringify(previousMemos));
+      els.undoMessage.textContent = message;
+      els.undoBar.classList.remove('hidden');
+      clearTimeout(state.undoTimer);
+      state.undoTimer = setTimeout(() => {
+        els.undoBar.classList.add('hidden');
+        state.undoSnapshot = null;
+      }, 5500);
+    }
+
+    async function undoLastAction() {
+      if (!state.undoSnapshot) return;
+      state.memos = state.undoSnapshot;
+      state.undoSnapshot = null;
+      clearTimeout(state.undoTimer);
+      els.undoBar.classList.add('hidden');
+      await StorageEngine.save();
+      renderMemorizeView();
+    }
+
+    async function deleteSingleMemo(id) {
+      const snapshot = JSON.parse(JSON.stringify(state.memos));
+      const target = state.memos.find((m) => m.id === id);
+      if (!target) return;
+      state.memos = state.memos.filter((m) => m.id !== id);
+      state.selectedIds.delete(id);
+      if (state.editingId === id) clearLookupComposer();
+      await StorageEngine.save();
+      renderMemorizeView();
+      triggerUndoableChange(snapshot, `「${(target.pt || target.ja).slice(0, 16)}」を削除しました`);
+    }
+
+    async function updateWordPosInline(id, newPos) {
+      const memo = state.memos.find((m) => m.id === id);
+      if (!memo || !POS_LIST.includes(newPos)) return;
+      memo.pos = newPos;
+      memo.updatedAt = new Date().toISOString();
+      state.openPosPopoverId = null;
+      await StorageEngine.save();
+      renderMemorizeView();
+    }
+
+    async function togglePin(id) {
+      const memo = state.memos.find((m) => m.id === id);
+      if (!memo) return;
+      memo.pinned = !memo.pinned;
+      memo.updatedAt = new Date().toISOString();
+      await StorageEngine.save();
+      renderMemorizeView();
+    }
+
+    async function toggleMastered(id) {
+      const memo = state.memos.find((m) => m.id === id);
+      if (!memo) return;
+      memo.mastered = !memo.mastered;
+      memo.updatedAt = new Date().toISOString();
+      await StorageEngine.save();
+      renderMemorizeView();
+    }
+
+    async function moveCustomOrder(id, delta, currentVisibleList) {
+      // Ensure clean sequential orderIndex across visible list first
+      currentVisibleList.forEach((item, index) => {
+        item.orderIndex = index + 1;
+      });
+      const idx = currentVisibleList.findIndex((m) => m.id === id);
+      if (idx === -1) return;
+      const swapIdx = idx + delta;
+      if (swapIdx < 0 || swapIdx >= currentVisibleList.length) return;
+
+      const temp = currentVisibleList[idx].orderIndex;
+      currentVisibleList[idx].orderIndex = currentVisibleList[swapIdx].orderIndex;
+      currentVisibleList[swapIdx].orderIndex = temp;
+      await StorageEngine.save();
+      renderMemorizeView();
+    }
+
+    async function deduplicateAllMemos() {
+      const snapshot = JSON.parse(JSON.stringify(state.memos));
+      const mapByKey = new Map();
+      const deduped = [];
+      let mergedCount = 0;
+
+      for (const m of state.memos) {
+        const key = `${m.type}:${(m.pt || m.ja).trim().toLowerCase()}`;
+        if (!mapByKey.has(key)) {
+          mapByKey.set(key, m);
+          deduped.push(m);
+        } else {
+          const keeper = mapByKey.get(key);
+          const extraEx = [...(keeper.examples || []), ...(m.examples || []), m.example].filter(Boolean);
+          keeper.examples = [...new Set(extraEx)].slice(0, 5);
+          if (!keeper.example && keeper.examples[0]) keeper.example = keeper.examples[0];
+          if (!keeper.ja && m.ja) keeper.ja = m.ja;
+          if (!keeper.lemma && m.lemma) keeper.lemma = m.lemma;
+          if (m.pinned) keeper.pinned = true;
+          mergedCount += 1;
+        }
+      }
+
+      if (mergedCount === 0) {
+        showToast('重複している項目はありませんでした');
+        return;
+      }
+
+      state.memos = deduped;
+      await StorageEngine.save();
+      renderMemorizeView();
+      triggerUndoableChange(snapshot, `重複 ${mergedCount}件を統合しました`);
+    }
+
+    // =========================================================
+    // Filtering, Sorting & Rendering View 2 (覚える)
+    // =========================================================
+    function sortEntries(list) {
+      const copy = [...list];
+      if (state.sortMode === 'custom') {
+        return copy.sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+      }
+      return copy.sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+        if (state.sortMode === 'oldest') {
+          return new Date(a.createdAt) - new Date(b.createdAt);
+        }
+        if (state.sortMode === 'alpha') {
+          return ptCollator.compare(a.pt || a.ja, b.pt || b.ja);
+        }
+        if (state.sortMode === 'pos') {
+          const pa = POS_LIST.indexOf(a.pos);
+          const pb = POS_LIST.indexOf(b.pos);
+          if (pa !== pb) return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
+          return ptCollator.compare(a.pt || '', b.pt || '');
+        }
+        // newest
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+    }
+
+    function matchesSearch(m, q) {
+      if (!q) return true;
+      const hay = [m.pt, m.ja, m.romaji, m.lemma, m.example, ...(m.examples || []), m.pos]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    }
+
+    function getVisibleSentences() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const base = state.memos.filter(
+        (m) =>
+          m.type === 'sentence' &&
+          (!state.unlearnedOnly || !m.mastered) &&
+          matchesSearch(m, q)
+      );
+      return sortEntries(base);
+    }
+
+    function getVisibleWords() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const base = state.memos.filter(
+        (m) =>
+          m.type === 'word' &&
+          (!state.posFilter || m.pos === state.posFilter) &&
+          (!state.hideFunctionWords || !FUNCTION_POS.has(m.pos)) &&
+          (!state.unlearnedOnly || !m.mastered) &&
+          matchesSearch(m, q)
+      );
+      return sortEntries(base);
+    }
+
+    function syncMainTabUI() {
+      const isLookup = state.mainTab === 'lookup';
+      els.mainTabBtns.forEach((b) => {
+        const active = b.dataset.mainTab === state.mainTab;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      els.lookupView.classList.toggle('hidden', !isLookup);
+      els.memorizeView.classList.toggle('hidden', isLookup);
+    }
+
+    function syncSubTabUI() {
+      const isSent = state.subTab === 'sentence';
+      els.subTabBtns.forEach((b) => {
+        const active = b.dataset.subTab === state.subTab;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      els.sentenceList.classList.toggle('hidden', !isSent);
+      els.wordList.classList.toggle('hidden', isSent);
+      els.posFilterBar.classList.toggle('hidden', isSent);
+      els.hideFuncWordsBtn.classList.toggle('hidden', isSent);
+    }
+
+    function renderPosFilterBar(allWords) {
+      els.posFilterBar.innerHTML = '';
+      if (!allWords.length) return;
+
+      const counts = new Map();
+      for (const m of allWords) {
+        if (state.hideFunctionWords && FUNCTION_POS.has(m.pos)) continue;
+        const p = m.pos || '名';
+        counts.set(p, (counts.get(p) || 0) + 1);
+      }
+
+      const totalVisible = [...counts.values()].reduce((a, b) => a + b, 0);
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = `pos-filter-chip ${state.posFilter === null ? 'active' : ''}`;
+      allChip.textContent = `すべて (${totalVisible})`;
+      allChip.addEventListener('click', () => {
+        state.posFilter = null;
+        StorageEngine.save();
+        renderMemorizeView();
+      });
+      els.posFilterBar.appendChild(allChip);
+
+      for (const pos of POS_LIST) {
+        if (!counts.has(pos)) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `pos-filter-chip ${state.posFilter === pos ? 'active' : ''}`;
+        btn.textContent = `${pos} (${counts.get(pos)})`;
+        btn.addEventListener('click', () => {
+          state.posFilter = state.posFilter === pos ? null : pos;
+          StorageEngine.save();
+          renderMemorizeView();
+        });
+        els.posFilterBar.appendChild(btn);
+      }
+    }
+
+    function applyMask(el, shouldMask) {
+      if (!shouldMask) return;
+      el.classList.add('masked-text');
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el.classList.toggle('revealed');
+      });
+    }
+
+    function createActionBar(memo, visibleList) {
+      const bar = document.createElement('div');
+      bar.className = 'entry-action-bar';
+
+      const leftCluster = document.createElement('div');
+      leftCluster.className = 'action-cluster';
+
+      const spkPt = document.createElement('button');
+      spkPt.type = 'button';
+      spkPt.className = 'row-btn';
+      spkPt.textContent = '🔊PT';
+      spkPt.addEventListener('click', () => speakText(memo.pt, 'pt-BR'));
+
+      const spkJp = document.createElement('button');
+      spkJp.type = 'button';
+      spkJp.className = 'row-btn';
+      spkJp.textContent = '🔊JP';
+      spkJp.addEventListener('click', () => speakText(memo.ja, 'ja-JP'));
+
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = `row-btn ${memo.pinned ? 'pinned' : ''}`;
+      pinBtn.title = 'ピン留め';
+      pinBtn.textContent = memo.pinned ? '★' : '☆';
+      pinBtn.addEventListener('click', () => togglePin(memo.id));
+
+      const learnedBtn = document.createElement('button');
+      learnedBtn.type = 'button';
+      learnedBtn.className = `row-btn ${memo.mastered ? 'learned-on' : ''}`;
+      learnedBtn.textContent = memo.mastered ? '✓覚えた' : '✓';
+      learnedBtn.title = '習得済みマーク';
+      learnedBtn.addEventListener('click', () => toggleMastered(memo.id));
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'row-btn';
+      editBtn.textContent = '✎ 編集';
+      editBtn.addEventListener('click', () => loadMemoForEdit(memo));
+
+      leftCluster.append(spkPt, spkJp, pinBtn, learnedBtn, editBtn);
+
+      if (state.sortMode === 'custom') {
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'row-btn';
+        upBtn.textContent = '▲';
+        upBtn.title = '上へ移動';
+        upBtn.addEventListener('click', () => moveCustomOrder(memo.id, -1, visibleList));
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'row-btn';
+        downBtn.textContent = '▼';
+        downBtn.title = '下へ移動';
+        downBtn.addEventListener('click', () => moveCustomOrder(memo.id, 1, visibleList));
+
+        leftCluster.append(upBtn, downBtn);
+      }
+
+      // Requirement 1: Clear, dedicated Delete button on every item in 覚える
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'delete-entry-btn';
+      delBtn.textContent = '🗑 削除';
+      delBtn.addEventListener('click', () => deleteSingleMemo(memo.id));
+
+      bar.append(leftCluster, delBtn);
+      return bar;
+    }
+
+    function createInteractivePosStamp(memo) {
+      const wrap = document.createElement('div');
+      wrap.className = 'pos-stamp-wrap';
+
+      const stampBtn = document.createElement('button');
+      stampBtn.type = 'button';
+      stampBtn.className = 'pos-square-btn';
+      stampBtn.title = `品詞を変更 (${POS_LABELS[memo.pos] || memo.pos})`;
+      stampBtn.textContent = memo.pos || '名';
+      stampBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.openPosPopoverId = state.openPosPopoverId === memo.id ? null : memo.id;
+        renderMemorizeView();
+      });
+      wrap.appendChild(stampBtn);
+
+      if (state.openPosPopoverId === memo.id) {
+        const pop = document.createElement('div');
+        pop.className = 'pos-popover';
+        pop.addEventListener('click', (e) => e.stopPropagation());
+        for (const p of POS_LIST) {
+          const opt = document.createElement('button');
+          opt.type = 'button';
+          opt.className = `pos-pop-option ${memo.pos === p ? 'current' : ''}`;
+          opt.textContent = p;
+          opt.title = POS_LABELS[p];
+          opt.addEventListener('click', () => updateWordPosInline(memo.id, p));
+          pop.appendChild(opt);
+        }
+        wrap.appendChild(pop);
+      }
+
+      return wrap;
+    }
+
+    function renderMemorizeView() {
+      const allSentences = state.memos.filter((m) => m.type === 'sentence');
+      const allWords = state.memos.filter((m) => m.type === 'word');
+
+      els.totalMemoBadge.textContent = String(state.memos.length);
+      els.sentenceCountBadge.textContent = String(allSentences.length);
+      els.wordCountBadge.textContent = String(allWords.length);
+
+      els.bulkBar.classList.toggle('hidden', !state.bulkMode);
+      els.bulkCountLabel.textContent = `${state.selectedIds.size}件選択中`;
+
+      renderPosFilterBar(allWords);
+      syncSubTabUI();
+
+      // 2-1 Render Sentences (文)
+      const visibleSentences = getVisibleSentences();
+      els.sentenceList.innerHTML = '';
+      if (!visibleSentences.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-notebook';
+        empty.textContent = '表示できる「文」がありません。「調べる」で文を入力して (覚) を押すと保存されます。';
+        els.sentenceList.appendChild(empty);
+      } else {
+        for (const m of visibleSentences) {
+          const card = document.createElement('article');
+          card.className = `entry-card ${m.mastered ? 'mastered' : ''}`;
+
+          const mainRow = document.createElement('div');
+          mainRow.className = 'entry-main-row';
+
+          if (state.bulkMode) {
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'bulk-check';
+            cb.checked = state.selectedIds.has(m.id);
+            cb.addEventListener('change', () => {
+              if (cb.checked) state.selectedIds.add(m.id);
+              else state.selectedIds.delete(m.id);
+              els.bulkCountLabel.textContent = `${state.selectedIds.size}件選択中`;
+            });
+            mainRow.appendChild(cb);
+          }
+
+          const content = document.createElement('div');
+          content.className = 'entry-content';
+
+          const head = document.createElement('div');
+          head.className = 'entry-header-line';
+
+          const ptP = document.createElement('p');
+          ptP.className = 'pt-primary';
+          ptP.textContent = m.pt || '—';
+          applyMask(ptP, state.maskMode === 'pt');
+
+          if (m.pendingTranslation) {
+            const pend = document.createElement('span');
+            pend.className = 'pending-badge';
+            pend.textContent = '⏳ 未翻訳';
+            ptP.appendChild(pend);
+          }
+
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'sketch-date';
+          dateSpan.textContent = m.dateLabel || '';
+          head.append(ptP, dateSpan);
+
+          const jpP = document.createElement('p');
+          jpP.className = 'jp-secondary';
+          jpP.textContent = m.ja || (m.pendingTranslation ? '(オンライン復帰時に自動翻訳)' : '—');
+          applyMask(jpP, state.maskMode === 'jp');
+
+          content.append(head, jpP);
+
+          if (m.example) {
+            const noteLine = document.createElement('p');
+            noteLine.className = 'example-line';
+            noteLine.textContent = `メモ: ${m.example}`;
+            content.appendChild(noteLine);
+          }
+
+          mainRow.appendChild(content);
+          card.append(mainRow, createActionBar(m, visibleSentences));
+          els.sentenceList.appendChild(card);
+        }
+      }
+
+      // 2-2 Render Words (単語)
+      const visibleWords = getVisibleWords();
+      els.wordList.innerHTML = '';
+      if (!visibleWords.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-notebook';
+        empty.textContent = '表示できる「単語」がありません。文を保存すると中の単語もここへ自動追加されます。';
+        els.wordList.appendChild(empty);
+      } else {
+        let lastPosHeader = null;
+        for (const m of visibleWords) {
+          if (state.sortMode === 'pos' && m.pos !== lastPosHeader) {
+            lastPosHeader = m.pos;
+            const grp = document.createElement('div');
+            grp.className = 'pos-section-divider';
+            grp.textContent = `[${m.pos}] ${POS_LABELS[m.pos] || ''}`;
+            els.wordList.appendChild(grp);
+          }
+
+          const card = document.createElement('article');
+          card.className = `entry-card ${m.mastered ? 'mastered' : ''}`;
+
+          const mainRow = document.createElement('div');
+          mainRow.className = 'entry-main-row';
+
+          if (state.bulkMode) {
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'bulk-check';
+            cb.checked = state.selectedIds.has(m.id);
+            cb.addEventListener('change', () => {
+              if (cb.checked) state.selectedIds.add(m.id);
+              else state.selectedIds.delete(m.id);
+              els.bulkCountLabel.textContent = `${state.selectedIds.size}件選択中`;
+            });
+            mainRow.appendChild(cb);
+          }
+
+          // Requirement 4: Tappable POS stamp on every word entry
+          const posStamp = createInteractivePosStamp(m);
+
+          const content = document.createElement('div');
+          content.className = 'entry-content';
+
+          const head = document.createElement('div');
+          head.className = 'entry-header-line';
+
+          const ptP = document.createElement('p');
+          ptP.className = 'pt-primary';
+          ptP.textContent = m.pt || '—';
+          if (m.lemma && m.lemma.toLowerCase() !== (m.pt || '').toLowerCase()) {
+            const lem = document.createElement('span');
+            lem.className = 'lemma-badge';
+            lem.textContent = `(原形: ${m.lemma})`;
+            ptP.appendChild(lem);
+          }
+          if (m.pendingTranslation) {
+            const pend = document.createElement('span');
+            pend.className = 'pending-badge';
+            pend.textContent = '⏳ 未翻訳';
+            ptP.appendChild(pend);
+          }
+          applyMask(ptP, state.maskMode === 'pt');
+
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'sketch-date';
+          dateSpan.textContent = m.dateLabel || '';
+          head.append(ptP, dateSpan);
+
+          const jpP = document.createElement('p');
+          jpP.className = 'jp-secondary';
+          jpP.textContent = m.ja || (m.pendingTranslation ? '(オンライン復帰時に自動翻訳)' : '—');
+          applyMask(jpP, state.maskMode === 'jp');
+
+          content.append(head, jpP);
+
+          const allExamples = Array.isArray(m.examples) && m.examples.length
+            ? m.examples
+            : m.example
+            ? [m.example]
+            : [];
+
+          if (allExamples.length) {
+            const exWrap = document.createElement('div');
+            exWrap.className = 'example-block';
+            allExamples.slice(0, 2).forEach((exStr) => {
+              const exLine = document.createElement('p');
+              exLine.className = 'example-line';
+              const rei = document.createElement('span');
+              rei.className = 'rei-badge';
+              rei.textContent = '例';
+              const txt = document.createElement('span');
+              txt.textContent = exStr;
+              applyMask(txt, state.maskMode === 'pt');
+              exLine.append(rei, txt);
+              exWrap.appendChild(exLine);
+            });
+            content.appendChild(exWrap);
+          }
+
+          mainRow.append(posStamp, content);
+          card.append(mainRow, createActionBar(m, visibleWords));
+          els.wordList.appendChild(card);
+        }
+      }
+    }
+
+    // =========================================================
+    // iOS-Ready Speech Synthesis & Voice Recognition
+    // =========================================================
+    function initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const load = () => {
+        state.voices = window.speechSynthesis.getVoices() || [];
+      };
+      load();
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+
+    function speakText(text, langCode) {
+      const clean = (text || '').trim();
+      if (!clean || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = langCode;
+      utter.rate = state.audioSlow ? 0.75 : 1.0;
+
+      const voices = state.voices.length ? state.voices : window.speechSynthesis.getVoices();
+      const exact = voices.find((v) => v.lang.toLowerCase() === langCode.toLowerCase());
+      const prefix = voices.find((v) => v.lang.toLowerCase().startsWith(langCode.slice(0, 2).toLowerCase()));
+      if (exact || prefix) utter.voice = exact || prefix;
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleVoiceRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showError('この画面モードでは音声認識が制限されています（Safariブラウザ上でお試しください）。');
+        return;
+      }
+
+      if (recognitionInstance) {
+        recognitionInstance.stop();
+        recognitionInstance = null;
+        els.micListenBtn.classList.remove('listening');
+        els.micListenBtn.textContent = '🎙 聞く';
+        return;
+      }
+
+      const rec = new SpeechRec();
+      rec.lang = els.micLangSelect.value || 'pt-BR';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      els.micListenBtn.classList.add('listening');
+      els.micListenBtn.textContent = '● 聴取中';
+
+      rec.onresult = (e) => {
+        const transcript = e.results?.[0]?.[0]?.transcript || '';
+        if (transcript) {
+          els.fuzzyInput.value = transcript;
+          handleFuzzyLookup();
+        }
+      };
+
+      rec.onerror = (e) => showError(`音声認識エラー: ${e.error}`);
+      rec.onend = () => {
+        recognitionInstance = null;
+        els.micListenBtn.classList.remove('listening');
+        els.micListenBtn.textContent = '🎙 聞く';
+      };
+
+      recognitionInstance = rec;
+      rec.start();
+    }
+
+    // =========================================================
+    // Export, iPhone Share Sheet Backup & Import
+    // =========================================================
+    function buildBackupJsonString() {
+      return JSON.stringify(
+        {
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          memos: state.memos,
+          wordCache: state.wordCache,
+        },
+        null,
+        2
+      );
+    }
+
+    async function shareOrDownloadBackup() {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const filename = `ptbr_jp_memos_${stamp}.json`;
+      const jsonStr = buildBackupJsonString();
+
+      if (navigator.canShare && typeof File === 'function') {
+        try {
+          const file = new File([jsonStr], filename, { type: 'application/json' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: '調べる・覚える PT↔JP バックアップ',
+              files: [file],
+            });
+            return;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      downloadBlob(filename, jsonStr, 'application/json;charset=utf-8');
+    }
+
+    function downloadBlob(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportMemos(format) {
+      const stamp = new Date().toISOString().slice(0, 10);
+      if (format === 'json') {
+        downloadBlob(`ptbr_jp_memos_${stamp}.json`, buildBackupJsonString(), 'application/json;charset=utf-8');
+      } else if (format === 'csv') {
+        const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+        const rows = [
+          ['Type', 'POS', 'Portuguese_BR', 'Lemma', 'Japanese', 'Romaji', 'Examples', 'Mastered', 'Date'].join(','),
+          ...state.memos.map((m) =>
+            [
+              esc(m.type),
+              esc(m.pos),
+              esc(m.pt),
+              esc(m.lemma),
+              esc(m.ja),
+              esc(m.romaji),
+              esc((m.examples || [m.example]).filter(Boolean).join(' | ')),
+              esc(m.mastered ? 'yes' : 'no'),
+              esc(m.dateLabel),
+            ].join(',')
+          ),
+        ];
+        downloadBlob(`ptbr_jp_memos_${stamp}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
+      } else if (format === 'md') {
+        const sents = state.memos.filter((m) => m.type === 'sentence');
+        const words = state.memos.filter((m) => m.type === 'word');
+        const md = [
+          `# 調べる・覚える PT-BR ↔ 日本語 (${stamp})`,
+          '',
+          '## 文 (Frases)',
+          ...sents.map((m) => `- **${m.pt}** (${m.dateLabel || ''})\n  - ${m.ja}`),
+          '',
+          '## 単語 (Palavras)',
+          ...words.map(
+            (m) =>
+              `- **[${m.pos}]** **${m.pt}**${m.lemma ? ` *(原形: ${m.lemma})*` : ''} — ${m.ja} (${m.dateLabel || ''})${
+                m.example ? `\n  - 例: ${m.example}` : ''
+              }`
+          ),
+        ].join('\n');
+        downloadBlob(`ptbr_jp_memos_${stamp}.md`, md, 'text/markdown;charset=utf-8');
+      }
+    }
+
+    function handleImportJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = Array.isArray(parsed) ? parsed : parsed.memos;
+          if (!Array.isArray(incoming)) throw new Error('JSON形式が無効です。');
+
+          if (parsed.wordCache && typeof parsed.wordCache === 'object') {
+            state.wordCache = { ...state.wordCache, ...parsed.wordCache };
+          }
+
+          let added = 0;
+          let merged = 0;
+          for (const rawItem of incoming) {
+            const norm = normalizeMemoRecord(rawItem, nextOrderIndex());
+            if (!norm.pt && !norm.ja) continue;
+            const dup = state.memos.find(
+              (m) =>
+                m.type === norm.type &&
+                (m.pt || m.ja).trim().toLowerCase() === (norm.pt || norm.ja).trim().toLowerCase()
+            );
+            if (dup) {
+              const combinedEx = [...new Set([...(dup.examples || []), ...(norm.examples || [])])].slice(0, 5);
+              dup.examples = combinedEx;
+              if (!dup.example && combinedEx[0]) dup.example = combinedEx[0];
+              merged += 1;
+            } else {
+              state.memos.unshift(norm);
+              added += 1;
+            }
+          }
+
+          await StorageEngine.save();
+          renderMemorizeView();
+          showToast(`✓ 読込完了 (新規 ${added}件・統合 ${merged}件)`);
+        } catch (err) {
+          showError(`JSON読込エラー: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // Utility Helpers & iOS Home Screen Icon Generator
+    // =========================================================
+    function injectAppleTouchIconAndPWA() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#fffdf9';
+          ctx.fillRect(0, 0, 180, 180);
+          ctx.strokeStyle = '#c4452b';
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(90, 90, 62, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#c4452b';
+          ctx.font = '800 78px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('覚', 90, 94);
+          const link = document.createElement('link');
+          link.rel = 'apple-touch-icon';
+          link.href = canvas.toDataURL('image/png');
+          document.head.appendChild(link);
+        }
+      } catch (_) {
+        // Ignore canvas restrictions
+      }
+
+      if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        const mf = document.createElement('link');
+        mf.rel = 'manifest';
+        mf.href = './manifest.webmanifest';
+        document.head.appendChild(mf);
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+    }
+
+    async function copyTextSafe(text) {
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('✓ コピーしました');
+          return;
+        } catch (_) {
+          // Fallback
+        }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✓ コピーしました');
+      } catch (_) {
+        // Ignore
+      }
+      ta.remove();
+    }
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine;
+      els.netDot.classList.toggle('offline', !online);
+      els.netStatusLabel.textContent = online ? 'Online' : 'Offline';
+    }
+
+    function updateEngineBadge() {
+      els.engineStatusText.textContent =
+        state.settings.engineMode === 'cloud_v2' && state.settings.apiKey ? 'Cloud API v2' : 'Web Mode';
+    }
+
+    function updateSaveStatusBadge(ok, ts) {
+      if (!els.saveStatusLabel) return;
+      if (!ok) {
+        els.saveStatusLabel.textContent = '保存制限あり';
+        return;
+      }
+      const d = new Date(ts || Date.now());
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      els.saveStatusLabel.textContent = `保存済 ${hh}:${mm}`;
+    }
+
+    let draftSaveTimer = null;
+    function scheduleDraftSave() {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = setTimeout(() => {
+        StorageEngine.save();
+      }, 350);
+    }
+
+    async function runConnectivityDiagnostics() {
+      if (!els.diagResultBox) return;
+      els.diagResultBox.classList.remove('hidden');
+      els.diagResultBox.textContent = '診断中…';
+
+      const proto = location.protocol;
+      const onlineProp = navigator.onLine ? 'true' : 'false';
+      let lsOk = false;
+      try {
+        localStorage.setItem('__diag', '1');
+        localStorage.removeItem('__diag');
+        lsOk = true;
+      } catch (_) {}
+      const idbOk = await StorageEngine.writeIDB('__diag_probe', { t: Date.now() });
+
+      let netMsg = '';
+      try {
+        const res = await callGtx('olá', 'pt', 'ja');
+        netMsg = `翻訳通信 OK (olá → ${res.translatedText})`;
+      } catch (err) {
+        netMsg = `翻訳通信 NG (${err.message})`;
+      }
+
+      const lines = [
+        `• 実行環境: ${proto} / navigator.onLine=${onlineProp}`,
+        `• 自動保存: localStorage=${lsOk ? 'OK' : '制限'}, IndexedDB=${idbOk ? 'OK' : '制限'}`,
+        `• Google翻訳: ${netMsg}`,
+      ];
+      if (proto === 'file:' && netMsg.includes('NG')) {
+        lines.push('💡 iPhone「ファイル」アプリのプレビュー(Quick Look)は外部通信を遮断します。Safariで開く（ホーム画面に追加）か、HTTPS URL（GitHub Pages等）から開くと接続できます。');
+      }
+      els.diagResultBox.innerHTML = lines.join('<br />');
+    }
+
+    function loadTheme() {
+      const dark = localStorage.getItem(STORAGE_KEYS.THEME) === 'dark';
+      if (dark) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeColorMeta').setAttribute('content', '#131311');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        document.getElementById('themeColorMeta').setAttribute('content', '#f3f0e8');
+        try { localStorage.setItem(STORAGE_KEYS.THEME, 'light'); } catch (_) {}
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('themeColorMeta').setAttribute('content', '#131311');
+        try { localStorage.setItem(STORAGE_KEYS.THEME, 'dark'); } catch (_) {}
+      }
+    }
+
+    function showToast(msg) {
+      els.toastBanner.textContent = msg;
+      els.toastBanner.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toastBanner.classList.add('hidden'), 3200);
+    }
+
+    function showError(msg) {
+      els.errorBanner.textContent = msg;
+      els.errorBanner.classList.remove('hidden');
+    }
+
+    function hideError() {
+      els.errorBanner.classList.add('hidden');
+    }
+
+    // =========================================================
+    // Event Listeners (IME-Composing Guarded!)
+    // =========================================================
+    function attachImeSafeInput(el, callback, delayMs = 420) {
+      let composing = false;
+      el.addEventListener('compositionstart', () => {
+        composing = true;
+      });
+      el.addEventListener('compositionend', () => {
+        composing = false;
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(callback, 180);
+      });
+      el.addEventListener('input', (e) => {
+        if (composing || e.isComposing) return;
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(callback, delayMs);
+      });
+    }
+
+    function bindEvents() {
+      window.addEventListener('online', () => {
+        updateNetworkBadge();
+        processPendingTranslations();
+      });
+      window.addEventListener('offline', updateNetworkBadge);
+      window.addEventListener('pagehide', () => StorageEngine.save());
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') StorageEngine.save();
+      });
+
+      document.addEventListener('click', () => {
+        els.exportDropdown.classList.add('hidden');
+        if (state.openPosPopoverId !== null) {
+          state.openPosPopoverId = null;
+          renderMemorizeView();
+        }
+      });
+
+      els.themeToggleBtn.addEventListener('click', toggleTheme);
+
+      els.slowAudioBtn.addEventListener('click', () => {
+        state.audioSlow = !state.audioSlow;
+        els.audioSpeedLabel.textContent = state.audioSlow ? '0.75×' : '1.0×';
+      });
+
+      els.exportMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        els.exportDropdown.classList.toggle('hidden');
+      });
+
+      els.shareBackupBtn.addEventListener('click', () => {
+        els.exportDropdown.classList.add('hidden');
+        shareOrDownloadBackup();
+      });
+
+      els.exportDropdown.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const btn = e.target.closest('[data-export]');
+        if (btn) {
+          exportMemos(btn.dataset.export);
+          els.exportDropdown.classList.add('hidden');
+        }
+      });
+
+      els.importJsonInput.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) handleImportJson(f);
+        e.target.value = '';
+        els.exportDropdown.classList.add('hidden');
+      });
+
+      // Primary & Sub Tabs
+      els.mainTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mainTab = btn.dataset.mainTab;
+          syncMainTabUI();
+          StorageEngine.save();
+        });
+      });
+
+      els.subTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.subTab = btn.dataset.subTab;
+          state.selectedIds.clear();
+          StorageEngine.save();
+          renderMemorizeView();
+        });
+      });
+
+      // IME-safe live translation inputs + draft auto-save
+      attachImeSafeInput(els.jpInput, handleJpLookup, 400);
+      attachImeSafeInput(els.ptInput, handlePtLookup, 420);
+      attachImeSafeInput(els.fuzzyInput, handleFuzzyLookup, 460);
+      [els.jpInput, els.ptInput, els.fuzzyInput, els.exampleInput].forEach((inputEl) => {
+        inputEl.addEventListener('input', scheduleDraftSave);
+      });
+
+      els.micListenBtn.addEventListener('click', toggleVoiceRecognition);
+
+      // Fixed ↕ Reverse / Back-Translate button
+      els.swapTranslateBtn.addEventListener('click', () => {
+        if (state.lastDirection === 'jp-pt' && els.ptInput.value.trim()) {
+          handlePtLookup();
+        } else if (els.jpInput.value.trim()) {
+          handleJpLookup();
+        } else if (els.ptInput.value.trim()) {
+          handlePtLookup();
+        }
+      });
+
+      els.speakJpBtn.addEventListener('click', () => speakText(els.jpInput.value, 'ja-JP'));
+      els.speakPtBtn.addEventListener('click', () => speakText(els.ptInput.value, 'pt-BR'));
+      els.copyJpBtn.addEventListener('click', () => copyTextSafe(els.jpInput.value.trim()));
+      els.copyPtBtn.addEventListener('click', () => copyTextSafe(els.ptInput.value.trim()));
+      els.clearLookupBtn.addEventListener('click', () => {
+        clearLookupComposer();
+        StorageEngine.save();
+      });
+      els.cancelEditBtn.addEventListener('click', () => {
+        clearLookupComposer();
+        StorageEngine.save();
+      });
+      els.saveOboeruBtn.addEventListener('click', saveCurrentEntry);
+
+      els.typePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.entryTypeMode = pill.dataset.entryType;
+          els.typePills.forEach((p) => p.classList.toggle('active', p === pill));
+          refreshSaveModeUI();
+          StorageEngine.save();
+        });
+      });
+
+      els.autoExtractCheckbox.addEventListener('change', () => {
+        state.settings.autoExtractWords = els.autoExtractCheckbox.checked;
+        StorageEngine.save();
+      });
+
+      els.posBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setSelectedPos(btn.dataset.pos);
+          StorageEngine.save();
+        });
+      });
+
+      // Organization, Search, Sort & Bulk Controls
+      attachImeSafeInput(els.searchInput, () => {
+        state.searchQuery = els.searchInput.value;
+        StorageEngine.save();
+        renderMemorizeView();
+      }, 220);
+
+      els.sortSelect.addEventListener('change', () => {
+        state.sortMode = els.sortSelect.value;
+        StorageEngine.save();
+        renderMemorizeView();
+      });
+
+      els.maskBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.maskMode = btn.dataset.mask;
+          els.maskBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          StorageEngine.save();
+          renderMemorizeView();
+        });
+      });
+
+      els.hideFuncWordsBtn.addEventListener('click', () => {
+        state.hideFunctionWords = !state.hideFunctionWords;
+        els.hideFuncWordsBtn.classList.toggle('accent-active', state.hideFunctionWords);
+        StorageEngine.save();
+        renderMemorizeView();
+      });
+
+      els.unlearnedOnlyBtn.addEventListener('click', () => {
+        state.unlearnedOnly = !state.unlearnedOnly;
+        els.unlearnedOnlyBtn.classList.toggle('accent-active', state.unlearnedOnly);
+        StorageEngine.save();
+        renderMemorizeView();
+      });
+
+      els.bulkModeBtn.addEventListener('click', () => {
+        state.bulkMode = !state.bulkMode;
+        if (!state.bulkMode) state.selectedIds.clear();
+        els.bulkModeBtn.classList.toggle('active', state.bulkMode);
+        renderMemorizeView();
+      });
+
+      els.bulkSelectAllBtn.addEventListener('click', () => {
+        const visible = state.subTab === 'sentence' ? getVisibleSentences() : getVisibleWords();
+        const allSelected = visible.length > 0 && visible.every((m) => state.selectedIds.has(m.id));
+        if (allSelected) visible.forEach((m) => state.selectedIds.delete(m.id));
+        else visible.forEach((m) => state.selectedIds.add(m.id));
+        renderMemorizeView();
+      });
+
+      els.bulkLearnedBtn.addEventListener('click', async () => {
+        if (!state.selectedIds.size) return;
+        for (const m of state.memos) {
+          if (state.selectedIds.has(m.id)) m.mastered = !m.mastered;
+        }
+        await StorageEngine.save();
+        renderMemorizeView();
+      });
+
+      els.bulkPosSelect.addEventListener('change', async () => {
+        const pos = els.bulkPosSelect.value;
+        els.bulkPosSelect.value = '';
+        if (!pos || !state.selectedIds.size) return;
+        for (const m of state.memos) {
+          if (state.selectedIds.has(m.id) && m.type === 'word') {
+            m.pos = pos;
+          }
+        }
+        await StorageEngine.save();
+        renderMemorizeView();
+      });
+
+      els.dedupeBtn.addEventListener('click', deduplicateAllMemos);
+
+      els.bulkDeleteBtn.addEventListener('click', async () => {
+        if (!state.selectedIds.size) return;
+        const count = state.selectedIds.size;
+        const snapshot = JSON.parse(JSON.stringify(state.memos));
+        state.memos = state.memos.filter((m) => !state.selectedIds.has(m.id));
+        state.selectedIds.clear();
+        await StorageEngine.save();
+        renderMemorizeView();
+        triggerUndoableChange(snapshot, `${count}件をまとめて削除しました`);
+      });
+
+      els.undoBtn.addEventListener('click', undoLastAction);
+
+      // Settings Modal
+      els.settingsBtn.addEventListener('click', () => {
+        els.engineRadios.forEach((r) => { r.checked = r.value === state.settings.engineMode; });
+        els.apiKeyInput.value = state.settings.apiKey || '';
+        els.romajiAssistCheckbox.checked = state.settings.romajiAssist !== false;
+        els.cloudKeySection.classList.toggle('hidden', state.settings.engineMode !== 'cloud_v2');
+        els.settingsModal.classList.remove('hidden');
+      });
+
+      if (els.runDiagBtn) {
+        els.runDiagBtn.addEventListener('click', runConnectivityDiagnostics);
+      }
+
+      els.engineRadios.forEach((r) => {
+        r.addEventListener('change', () => {
+          els.cloudKeySection.classList.toggle('hidden', r.value !== 'cloud_v2');
+        });
+      });
+
+      els.closeSettingsBtn.addEventListener('click', () => els.settingsModal.classList.add('hidden'));
+      els.settingsModal.addEventListener('click', (e) => {
+        if (e.target === els.settingsModal) els.settingsModal.classList.add('hidden');
+      });
+
+      els.saveSettingsBtn.addEventListener('click', async () => {
+        state.settings.engineMode = [...els.engineRadios].find((r) => r.checked)?.value || 'gtx';
+        state.settings.apiKey = els.apiKeyInput.value.trim();
+        state.settings.romajiAssist = els.romajiAssistCheckbox.checked;
+        updateEngineBadge();
+        await StorageEngine.save();
+        els.settingsModal.classList.add('hidden');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && state.mainTab === 'lookup') {
+          e.preventDefault();
+          saveCurrentEntry();
+        } else if (e.key === 'Escape' && !els.settingsModal.classList.contains('hidden')) {
+          els.settingsModal.classList.add('hidden');
+        }
+      });
+    }
+
+    // =========================================================
+    // Boot Sequence
+    // =========================================================
+    async function init() {
+      loadTheme();
+      injectAppleTouchIconAndPWA();
+      initVoices();
+      updateNetworkBadge();
+
+      const loaded = await StorageEngine.load();
+      if (!StorageEngine.writable || location.protocol === 'file:') {
+        els.sandboxWarning.classList.remove('hidden');
+      }
+
+      if (loaded) {
+        state.memos = loaded.memos.map(normalizeMemoRecord);
+        state.wordCache = loaded.wordCache || {};
+        state.settings = { ...state.settings, ...(loaded.settings || {}) };
+
+        if (loaded.uiState) {
+          const ui = loaded.uiState;
+          state.mainTab = ui.mainTab === 'memorize' ? 'memorize' : 'lookup';
+          state.subTab = ui.subTab === 'word' ? 'word' : 'sentence';
+          state.sortMode = ui.sortMode || 'newest';
+          state.posFilter = ui.posFilter || null;
+          state.hideFunctionWords = Boolean(ui.hideFunctionWords);
+          state.unlearnedOnly = Boolean(ui.unlearnedOnly);
+          state.maskMode = ui.maskMode || 'none';
+          state.searchQuery = ui.searchQuery || '';
+          state.lastDirection = ui.lastDirection || 'jp-pt';
+
+          els.sortSelect.value = state.sortMode;
+          els.searchInput.value = state.searchQuery;
+          els.maskBtns.forEach((b) => b.classList.toggle('active', b.dataset.mask === state.maskMode));
+          els.hideFuncWordsBtn.classList.toggle('accent-active', state.hideFunctionWords);
+          els.unlearnedOnlyBtn.classList.toggle('accent-active', state.unlearnedOnly);
+
+          if (ui.draft) {
+            els.jpInput.value = ui.draft.jp || '';
+            els.ptInput.value = ui.draft.pt || '';
+            els.fuzzyInput.value = ui.draft.fuzzy || '';
+            els.exampleInput.value = ui.draft.example || '';
+            state.entryTypeMode = ui.draft.entryTypeMode || 'auto';
+            els.typePills.forEach((p) => p.classList.toggle('active', p.dataset.entryType === state.entryTypeMode));
+            setSelectedPos(ui.draft.selectedPos || '名');
+            state.editingId = ui.draft.editingId || null;
+            state.currentLemma = ui.draft.lemma || '';
+            setRomajiDisplay(ui.draft.romaji || '');
+            els.editingBadge.classList.toggle('hidden', !state.editingId);
+            els.cancelEditBtn.classList.toggle('hidden', !state.editingId);
+          }
+        }
+        updateSaveStatusBadge(StorageEngine.writable, loaded.savedAt);
+      } else {
+        state.memos = STARTER_MEMOS.map(normalizeMemoRecord);
+        await StorageEngine.save();
+      }
+
+      els.autoExtractCheckbox.checked = state.settings.autoExtractWords !== false;
+      updateEngineBadge();
+      syncMainTabUI();
+      refreshSaveModeUI();
+      bindEvents();
+      renderMemorizeView();
+      processPendingTranslations();
+    }
+
+    init();
+  </script>
+</body>
+</html>
