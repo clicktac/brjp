@@ -1142,6 +1142,123 @@
       opacity: 0.8;
     }
 
+    /* Expandable Verb Conjugation Panel (動) */
+    .verb-conj-btn {
+      min-height: 34px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .verb-conj-btn.open {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .verb-conj-panel {
+      margin-top: 6px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--paper-alt);
+      border: 1.5px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .verb-conj-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .verb-conj-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 7px;
+    }
+
+    .verb-conj-tense {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 8px;
+    }
+
+    .verb-conj-tense-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0 0 5px;
+      border-bottom: 1px dashed var(--border-subtle);
+      padding-bottom: 3px;
+    }
+
+    .verb-conj-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+      font-size: 0.78rem;
+    }
+
+    .verb-conj-pron {
+      color: var(--ink-soft);
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .conj-form-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .conj-form-btn:active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .verb-conj-extras {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      padding-top: 2px;
+    }
+
+    .conj-extra-chip {
+      background: var(--paper);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
     /* Study Blur Masking */
     .masked-text {
       filter: blur(6.5px);
@@ -1615,6 +1732,17 @@
             <input id="romajiAssistCheckbox" type="checkbox" checked />
             <span>品詞・原形・ローマ字補助も併用する</span>
           </label>
+        </div>
+
+        <div class="api-key-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label for="speakerGenderSelect" style="font-size:0.82rem;font-weight:800;">翻訳の性別 (JP → PT-BR)</label>
+            <select id="speakerGenderSelect" class="sort-select" style="min-height:36px;">
+              <option value="female" selected>♀ 女性形 (obrigada / cansada 等)</option>
+              <option value="default">標準 (Google翻訳そのまま)</option>
+            </select>
+          </div>
+          <p style="margin:2px 0 0;font-size:0.75rem;color:var(--ink-soft);">日本語→ポルトガル語翻訳時に、一人称の形容詞・過去分詞・挨拶などを自動で女性形に調整します。</p>
         </div>
 
         <div class="api-key-box">
@@ -2111,6 +2239,7 @@
         apiKey: '',
         romajiAssist: true,
         autoExtractWords: true,
+        speakerGender: 'female',
       },
       mainTab: 'lookup',
       subTab: 'sentence',
@@ -2130,6 +2259,7 @@
       maskMode: 'none', // 'none' | 'pt' | 'jp'
       bulkMode: false,
       selectedIds: new Set(),
+      expandedVerbIds: new Set(),
       openPosPopoverId: null,
 
       // Audio & Undo State
@@ -2340,6 +2470,597 @@
       if (p.includes('名詞') || p.includes('noun') || p.includes('subst')) return '名';
       if (p.includes('句') || p.includes('phrase')) return '句';
       return null;
+    }
+
+    // =========================================================
+    // PT-BR Verb Conjugation Engine (Regular + Top Irregulars)
+    // Spoken Brazilian Portuguese: eu / você-ele-ela / nós / vocês-eles-elas
+    // =========================================================
+    const PT_IRREGULAR_VERBS = {
+      ser: {
+        pres: ['sou', 'é', 'somos', 'são'],
+        pret: ['fui', 'foi', 'fomos', 'foram'],
+        imp: ['era', 'era', 'éramos', 'eram'],
+        fut: ['serei', 'será', 'seremos', 'serão'],
+        ger: 'sendo', part: 'sido',
+      },
+      estar: {
+        pres: ['estou', 'está', 'estamos', 'estão'],
+        pret: ['estive', 'esteve', 'estivemos', 'estiveram'],
+        imp: ['estava', 'estava', 'estávamos', 'estavam'],
+        fut: ['estarei', 'estará', 'estaremos', 'estarão'],
+        ger: 'estando', part: 'estado',
+      },
+      ter: {
+        pres: ['tenho', 'tem', 'temos', 'têm'],
+        pret: ['tive', 'teve', 'tivemos', 'tiveram'],
+        imp: ['tinha', 'tinha', 'tínhamos', 'tinham'],
+        fut: ['terei', 'terá', 'teremos', 'terão'],
+        ger: 'tendo', part: 'tido',
+      },
+      ir: {
+        pres: ['vou', 'vai', 'vamos', 'vão'],
+        pret: ['fui', 'foi', 'fomos', 'foram'],
+        imp: ['ia', 'ia', 'íamos', 'iam'],
+        fut: ['irei', 'irá', 'iremos', 'irão'],
+        ger: 'indo', part: 'ido',
+      },
+      vir: {
+        pres: ['venho', 'vem', 'vimos', 'vêm'],
+        pret: ['vim', 'veio', 'viemos', 'vieram'],
+        imp: ['vinha', 'vinha', 'vínhamos', 'vinham'],
+        fut: ['virei', 'virá', 'viremos', 'virão'],
+        ger: 'vindo', part: 'vindo',
+      },
+      fazer: {
+        pres: ['faço', 'faz', 'fazemos', 'fazem'],
+        pret: ['fiz', 'fez', 'fizemos', 'fizeram'],
+        imp: ['fazia', 'fazia', 'fazíamos', 'faziam'],
+        fut: ['farei', 'fará', 'faremos', 'farão'],
+        ger: 'fazendo', part: 'feito',
+      },
+      dizer: {
+        pres: ['digo', 'diz', 'dizemos', 'dizem'],
+        pret: ['disse', 'disse', 'dissemos', 'disseram'],
+        imp: ['dizia', 'dizia', 'dizíamos', 'diziam'],
+        fut: ['direi', 'dirá', 'diremos', 'dirão'],
+        ger: 'dizendo', part: 'dito',
+      },
+      poder: {
+        pres: ['posso', 'pode', 'podemos', 'podem'],
+        pret: ['pude', 'pôde', 'pudemos', 'puderam'],
+        imp: ['podia', 'podia', 'podíamos', 'podiam'],
+        fut: ['poderei', 'poderá', 'poderemos', 'poderão'],
+        ger: 'podendo', part: 'podido',
+      },
+      querer: {
+        pres: ['quero', 'quer', 'queremos', 'querem'],
+        pret: ['quis', 'quis', 'quisemos', 'quiseram'],
+        imp: ['queria', 'queria', 'queríamos', 'queriam'],
+        fut: ['quererei', 'quererá', 'quereremos', 'quererão'],
+        ger: 'querendo', part: 'querido',
+      },
+      saber: {
+        pres: ['sei', 'sabe', 'sabemos', 'sabem'],
+        pret: ['soube', 'soube', 'soubemos', 'souberam'],
+        imp: ['sabia', 'sabia', 'sabíamos', 'sabiam'],
+        fut: ['saberei', 'saberá', 'saberemos', 'saberão'],
+        ger: 'sabendo', part: 'sabido',
+      },
+      ver: {
+        pres: ['vejo', 'vê', 'vemos', 'veem'],
+        pret: ['vi', 'viu', 'vimos', 'viram'],
+        imp: ['via', 'via', 'víamos', 'viam'],
+        fut: ['verei', 'verá', 'veremos', 'verão'],
+        ger: 'vendo', part: 'visto',
+      },
+      dar: {
+        pres: ['dou', 'dá', 'damos', 'dão'],
+        pret: ['dei', 'deu', 'demos', 'deram'],
+        imp: ['dava', 'dava', 'dávamos', 'davam'],
+        fut: ['darei', 'dará', 'daremos', 'darão'],
+        ger: 'dando', part: 'dado',
+      },
+      pôr: {
+        pres: ['ponho', 'põe', 'pomos', 'põem'],
+        pret: ['pus', 'pôs', 'pusemos', 'puseram'],
+        imp: ['punha', 'punha', 'púnhamos', 'punham'],
+        fut: ['porei', 'porá', 'poremos', 'porão'],
+        ger: 'pondo', part: 'posto',
+      },
+      trazer: {
+        pres: ['trago', 'traz', 'trazemos', 'trazem'],
+        pret: ['trouxe', 'trouxe', 'trouxemos', 'trouxeram'],
+        imp: ['trazia', 'trazia', 'trazíamos', 'traziam'],
+        fut: ['trarei', 'trará', 'traremos', 'trarão'],
+        ger: 'trazendo', part: 'trazido',
+      },
+      sair: {
+        pres: ['saio', 'sai', 'saímos', 'saem'],
+        pret: ['saí', 'saiu', 'saímos', 'saíram'],
+        imp: ['saía', 'saía', 'saíamos', 'saíam'],
+        fut: ['sairei', 'sairá', 'sairemos', 'sairão'],
+        ger: 'saindo', part: 'saído',
+      },
+      cair: {
+        pres: ['caio', 'cai', 'caímos', 'caem'],
+        pret: ['caí', 'caiu', 'caímos', 'caíram'],
+        imp: ['caía', 'caía', 'caíamos', 'caíam'],
+        fut: ['cairei', 'cairá', 'cairemos', 'cairão'],
+        ger: 'caindo', part: 'caído',
+      },
+      ouvir: {
+        pres: ['ouço', 'ouve', 'ouvimos', 'ouvem'],
+        pret: ['ouvi', 'ouviu', 'ouvimos', 'ouviram'],
+        imp: ['ouvia', 'ouvia', 'ouvíamos', 'ouviam'],
+        fut: ['ouvirei', 'ovirá'.replace('o','ou'), 'ouviremos', 'ouvirão'],
+        ger: 'ouvindo', part: 'ouvido',
+      },
+      pedir: {
+        pres: ['peço', 'pede', 'pedimos', 'pedem'],
+        pret: ['pedi', 'pediu', 'pedimos', 'pediram'],
+        imp: ['pedia', 'pedia', 'pedíamos', 'pediam'],
+        fut: ['pedirei', 'pedirá', 'pediremos', 'pedirão'],
+        ger: 'pedindo', part: 'pedido',
+      },
+      perder: {
+        pres: ['perco', 'perde', 'perdemos', 'perdem'],
+        pret: ['perdi', 'perdeu', 'perdemos', 'perderam'],
+        imp: ['perdia', 'perdia', 'perdíamos', 'perdiam'],
+        fut: ['perderei', 'perderá', 'perderemos', 'perderão'],
+        ger: 'perdendo', part: 'perdido',
+      },
+      dormir: {
+        pres: ['durmo', 'dorme', 'dormimos', 'dormem'],
+        pret: ['dormi', 'dormiu', 'dormimos', 'dormiram'],
+        imp: ['dormia', 'dormia', 'dormíamos', 'dormiam'],
+        fut: ['dormirei', 'dormirá', 'dormiremos', 'dormirão'],
+        ger: 'dormindo', part: 'dormido',
+      },
+      sentir: {
+        pres: ['sinto', 'sente', 'sentimos', 'sentem'],
+        pret: ['senti', 'sentiu', 'sentimos', 'sentiram'],
+        imp: ['sentia', 'sentia', 'sentíamos', 'sentiam'],
+        fut: ['sentirei', 'sentirá', 'sentiremos', 'sentirão'],
+        ger: 'sentindo', part: 'sentido',
+      },
+      seguir: {
+        pres: ['sigo', 'segue', 'seguimos', 'seguem'],
+        pret: ['segui', 'seguiu', 'seguimos', 'seguiram'],
+        imp: ['seguia', 'seguia', 'seguíamos', 'seguiam'],
+        fut: ['seguirei', 'seguirá', 'seguiremos', 'seguirão'],
+        ger: 'seguindo', part: 'seguido',
+      },
+      conseguir: {
+        pres: ['consigo', 'consegue', 'conseguimos', 'conseguem'],
+        pret: ['consegui', 'conseguiu', 'conseguimos', 'conseguiram'],
+        imp: ['conseguia', 'conseguia', 'conseguíamos', 'conseguiam'],
+        fut: ['conseguirei', 'conseguirá', 'conseguiremos', 'conseguirão'],
+        ger: 'conseguindo', part: 'conseguido',
+      },
+      preferir: {
+        pres: ['prefiro', 'prefere', 'preferimos', 'preferem'],
+        pret: ['preferi', 'preferiu', 'preferimos', 'preferiram'],
+        imp: ['preferia', 'preferia', 'preferíamos', 'preferiam'],
+        fut: ['preferirei', 'preferirá', 'preferiremos', 'preferirão'],
+        ger: 'preferindo', part: 'preferido',
+      },
+      ler: {
+        pres: ['leio', 'lê', 'lemos', 'leem'],
+        pret: ['li', 'leu', 'lemos', 'leram'],
+        imp: ['lia', 'lia', 'líamos', 'liam'],
+        fut: ['lerei', 'lerá', 'leremos', 'lerão'],
+        ger: 'lendo', part: 'lido',
+      },
+      rir: {
+        pres: ['rio', 'ri', 'rimos', 'riem'],
+        pret: ['ri', 'riu', 'rimos', 'riram'],
+        imp: ['ria', 'ria', 'ríamos', 'riam'],
+        fut: ['rirei', 'rirá', 'riremos', 'rirão'],
+        ger: 'rindo', part: 'rido',
+      },
+      haver: {
+        pres: ['hei', 'há', 'havemos', 'hão'],
+        pret: ['houve', 'houve', 'houvemos', 'houveram'],
+        imp: ['havia', 'havia', 'havíamos', 'haviam'],
+        fut: ['haverei', 'haverá', 'haveremos', 'haverão'],
+        ger: 'havendo', part: 'havido',
+      },
+      abrir: {
+        pres: ['abro', 'abre', 'abrimos', 'abrem'],
+        pret: ['abri', 'abriu', 'abrimos', 'abriram'],
+        imp: ['abria', 'abria', 'abríamos', 'abriam'],
+        fut: ['abrirei', 'abrirá', 'abriremos', 'abrirão'],
+        ger: 'abrindo', part: 'aberto',
+      },
+      escrever: {
+        pres: ['escrevo', 'escreve', 'escrevemos', 'escrevem'],
+        pret: ['escrevi', 'escreveu', 'escrevemos', 'escreveram'],
+        imp: ['escrevia', 'escrevia', 'escrevíamos', 'escreviam'],
+        fut: ['escreverei', 'escreverá', 'escreveremos', 'escreverão'],
+        ger: 'escrevendo', part: 'escrito',
+      },
+      pagar: {
+        pres: ['pago', 'paga', 'pagamos', 'pagam'],
+        pret: ['paguei', 'pagou', 'pagamos', 'pagaram'],
+        imp: ['pagava', 'pagava', 'pagávamos', 'pagavam'],
+        fut: ['pagarei', 'pagará', 'pagaremos', 'pagarão'],
+        ger: 'pagando', part: 'pago',
+      },
+    };
+
+    function resolveInfinitiveCandidate(wordRaw, lemmaRaw = '') {
+      const candidates = [];
+      if (lemmaRaw) {
+        const firstLemma = String(lemmaRaw).split(/[\/,]/)[0].trim().toLowerCase();
+        if (firstLemma) candidates.push(firstLemma);
+      }
+      const cleanWord = String(wordRaw || '').trim().toLowerCase().replace(/^se\s+/, '').replace(/-se$/, '');
+      if (cleanWord) {
+        if (OFFLINE_PT_LEXICON[cleanWord]?.lemma) {
+          const lexLem = OFFLINE_PT_LEXICON[cleanWord].lemma.split(/[\/,]/)[0].trim().toLowerCase();
+          if (lexLem) candidates.push(lexLem);
+        }
+        candidates.push(cleanWord.split(/\s+/)[0]);
+      }
+
+      for (const c of candidates) {
+        if (PT_IRREGULAR_VERBS[c]) return c;
+        if (/(ar|er|ir|or|pôr)$/.test(c) && c.length >= 3) return c;
+      }
+
+      // Heuristic de-conjugation for common regular past/gerund forms (e.g. comprei -> comprar)
+      const w = candidates[0] || '';
+      if (w.length >= 5) {
+        if (w.endsWith('quei')) return w.slice(0, -4) + 'car';
+        if (w.endsWith('guei')) return w.slice(0, -4) + 'gar';
+        if (w.endsWith('cei')) return w.slice(0, -3) + 'çar';
+        if (w.endsWith('ando')) return w.slice(0, -4) + 'ar';
+        if (w.endsWith('endo')) return w.slice(0, -4) + 'er';
+        if (w.endsWith('indo')) return w.slice(0, -4) + 'ir';
+        if (w.endsWith('ei')) return w.slice(0, -2) + 'ar';
+        if (w.endsWith('ou')) return w.slice(0, -2) + 'ar';
+        if (w.endsWith('ava')) return w.slice(0, -3) + 'ar';
+        if (w.endsWith('aram')) return w.slice(0, -4) + 'ar';
+        if (w.endsWith('eram')) return w.slice(0, -4) + 'er';
+        if (w.endsWith('iram')) return w.slice(0, -4) + 'ir';
+      }
+      return '';
+    }
+
+    function conjugatePtVerb(wordRaw, lemmaRaw = '') {
+      const inf = resolveInfinitiveCandidate(wordRaw, lemmaRaw);
+      if (!inf) return null;
+
+      if (PT_IRREGULAR_VERBS[inf]) {
+        return { infinitive: inf, ...PT_IRREGULAR_VERBS[inf] };
+      }
+
+      // Compounds of pôr (compor, propor, supor, dispor, repor)
+      if (inf.endsWith('por') && inf.length > 3) {
+        const pref = inf.slice(0, -3);
+        const p = PT_IRREGULAR_VERBS.pôr;
+        return {
+          infinitive: inf,
+          pres: p.pres.map((f) => pref + f),
+          pret: p.pret.map((f) => pref + f),
+          imp: p.imp.map((f) => pref + f),
+          fut: p.fut.map((f) => pref + f),
+          ger: pref + p.ger,
+          part: pref + p.part,
+        };
+      }
+
+      const stem = inf.slice(0, -2);
+      const ending = inf.slice(-2);
+
+      if (ending === 'ar') {
+        let euPret = stem + 'ei';
+        if (inf.endsWith('car')) euPret = stem.slice(0, -1) + 'quei';
+        else if (inf.endsWith('gar')) euPret = stem.slice(0, -1) + 'guei';
+        else if (inf.endsWith('çar')) euPret = stem.slice(0, -1) + 'cei';
+        return {
+          infinitive: inf,
+          pres: [stem + 'o', stem + 'a', stem + 'amos', stem + 'am'],
+          pret: [euPret, stem + 'ou', stem + 'amos', stem + 'aram'],
+          imp: [stem + 'ava', stem + 'ava', stem + 'ávamos', stem + 'avam'],
+          fut: [inf + 'ei', inf + 'á', inf + 'emos', inf + 'ão'],
+          ger: stem + 'ando',
+          part: stem + 'ado',
+        };
+      }
+
+      if (ending === 'er') {
+        let euPres = stem + 'o';
+        if (inf.endsWith('cer')) euPres = stem.slice(0, -1) + 'ço';
+        else if (inf.endsWith('ger')) euPres = stem.slice(0, -1) + 'jo';
+        else if (inf.endsWith('guer')) euPres = stem.slice(0, -2) + 'go';
+        return {
+          infinitive: inf,
+          pres: [euPres, stem + 'e', stem + 'emos', stem + 'em'],
+          pret: [stem + 'i', stem + 'eu', stem + 'emos', stem + 'eram'],
+          imp: [stem + 'ia', stem + 'ia', stem + 'íamos', stem + 'iam'],
+          fut: [inf + 'ei', inf + 'á', inf + 'emos', inf + 'ão'],
+          ger: stem + 'endo',
+          part: stem + 'ido',
+        };
+      }
+
+      if (ending === 'ir') {
+        let euPres = stem + 'o';
+        if (inf.endsWith('gir')) euPres = stem.slice(0, -1) + 'jo';
+        else if (inf.endsWith('guir')) euPres = stem.slice(0, -2) + 'go';
+        return {
+          infinitive: inf,
+          pres: [euPres, stem + 'e', stem + 'imos', stem + 'em'],
+          pret: [stem + 'i', stem + 'iu', stem + 'imos', stem + 'iram'],
+          imp: [stem + 'ia', stem + 'ia', stem + 'íamos', stem + 'iam'],
+          fut: [inf + 'ei', inf + 'á', inf + 'emos', inf + 'ão'],
+          ger: stem + 'indo',
+          part: stem + 'ido',
+        };
+      }
+
+      return null;
+    }
+
+    function buildVerbConjugationPanel(memo) {
+      const panel = document.createElement('div');
+      panel.className = 'verb-conj-panel';
+
+      const data = conjugatePtVerb(memo.pt, memo.lemma);
+      if (!data) {
+        panel.textContent = 'この単語の原形 (-ar / -er / -ir) を自動判定できませんでした。原形で保存するか編集してください。';
+        panel.style.fontSize = '0.78rem';
+        panel.style.color = 'var(--ink-soft)';
+        return panel;
+      }
+
+      const header = document.createElement('div');
+      header.className = 'verb-conj-header';
+      header.innerHTML = `<span>動詞活用: <strong style="color:var(--ink)">${data.infinitive}</strong></span><span>タップで発音 🔊</span>`;
+      panel.appendChild(header);
+
+      const grid = document.createElement('div');
+      grid.className = 'verb-conj-grid';
+
+      const prons = ['eu', 'você/ele', 'nós', 'vocês/eles'];
+      const tenses = [
+        { title: '現在 (Presente)', forms: data.pres },
+        { title: '過去 (Perfeito)', forms: data.pret },
+        { title: '過去継続 (Imperfeito)', forms: data.imp },
+        { title: '未来 (Futuro)', forms: data.fut },
+      ];
+
+      for (const t of tenses) {
+        const box = document.createElement('div');
+        box.className = 'verb-conj-tense';
+        const titleEl = document.createElement('p');
+        titleEl.className = 'verb-conj-tense-title';
+        titleEl.textContent = t.title;
+        box.appendChild(titleEl);
+
+        t.forms.forEach((form, idx) => {
+          const row = document.createElement('div');
+          row.className = 'verb-conj-row';
+          const pronSpan = document.createElement('span');
+          pronSpan.className = 'verb-conj-pron';
+          pronSpan.textContent = prons[idx];
+          const formBtn = document.createElement('button');
+          formBtn.type = 'button';
+          formBtn.className = 'conj-form-btn';
+          formBtn.textContent = form;
+          formBtn.addEventListener('click', () => speakText(form, 'pt-BR'));
+          row.append(pronSpan, formBtn);
+          box.appendChild(row);
+        });
+        grid.appendChild(box);
+      }
+      panel.appendChild(grid);
+
+      const extras = document.createElement('div');
+      extras.className = 'verb-conj-extras';
+
+      const gerBtn = document.createElement('button');
+      gerBtn.type = 'button';
+      gerBtn.className = 'conj-extra-chip';
+      gerBtn.textContent = `進行形: ${data.ger}`;
+      gerBtn.addEventListener('click', () => speakText(data.ger, 'pt-BR'));
+
+      const partBtn = document.createElement('button');
+      partBtn.type = 'button';
+      partBtn.className = 'conj-extra-chip';
+      partBtn.textContent = `過去分詞: ${data.part}`;
+      partBtn.addEventListener('click', () => speakText(data.part, 'pt-BR'));
+
+      const vouBtn = document.createElement('button');
+      vouBtn.type = 'button';
+      vouBtn.className = 'conj-extra-chip';
+      vouBtn.textContent = `口語未来: vou ${data.infinitive}`;
+      vouBtn.addEventListener('click', () => speakText(`vou ${data.infinitive}`, 'pt-BR'));
+
+      extras.append(gerBtn, partBtn, vouBtn);
+      panel.appendChild(extras);
+
+      return panel;
+    }
+
+    // =========================================================
+    // Female Speaker PT-BR Agreement Engine (JP -> PT-BR)
+    // =========================================================
+    const FEMALE_DIRECT_MAP = {
+      obrigado: 'obrigada',
+      'bem-vindo': 'bem-vinda',
+      japonês: 'japonesa',
+      brasileiro: 'brasileira',
+      português: 'portuguesa',
+      francês: 'francesa',
+      inglês: 'inglesa',
+      alemão: 'alemã',
+      espanhol: 'espanhola',
+      italiano: 'italiana',
+      chinês: 'chinesa',
+      coreano: 'coreana',
+      americano: 'americana',
+      mexicano: 'mexicana',
+      argentino: 'argentina',
+      sozinho: 'sozinha',
+      pronto: 'pronta',
+      cansado: 'cansada',
+      ocupado: 'ocupada',
+      atrasado: 'atrasada',
+      animado: 'animada',
+      preocupado: 'preocupada',
+      nervoso: 'nervosa',
+      ansioso: 'ansiosa',
+      orgulhoso: 'orgulhosa',
+      curioso: 'curiosa',
+      apaixonado: 'apaixonada',
+      acostumado: 'acostumada',
+      perdido: 'perdida',
+      satisfeito: 'satisfeita',
+      aliviado: 'aliviada',
+      surpreso: 'surpresa',
+      exausto: 'exausta',
+      chateado: 'chateada',
+      estressado: 'estressada',
+      gripado: 'gripada',
+      resfriado: 'resfriada',
+      machucado: 'machucada',
+      encantado: 'encantada',
+      grato: 'grata',
+      casado: 'casada',
+      solteiro: 'solteira',
+      divorciado: 'divorciada',
+      tranquilo: 'tranquila',
+      calmo: 'calma',
+      tímido: 'tímida',
+      sério: 'séria',
+      seguro: 'segura',
+      certo: 'certa',
+      errado: 'errada',
+      acordado: 'acordada',
+      sentado: 'sentada',
+      deitado: 'deitada',
+      parado: 'parada',
+      cheio: 'cheia',
+      farto: 'farta',
+      desculpado: 'desculpada',
+      empolgado: 'empolgada',
+      confuso: 'confusa',
+      assustado: 'assustada',
+      comovido: 'comovida',
+      emocionado: 'emocionada',
+      decepcionado: 'decepcionada',
+      envergonhado: 'envergonhada',
+      entediado: 'entediada',
+      irritado: 'irritada',
+      focado: 'focada',
+      interessado: 'interessada',
+      convencido: 'convencida',
+      disposto: 'disposta',
+      apto: 'apta',
+      aberto: 'aberta',
+      morto: 'morta',
+      vivo: 'viva',
+      bom: 'boa',
+      mau: 'má',
+      pesquisador: 'pesquisadora',
+      professor: 'professora',
+      doutor: 'doutora',
+      médico: 'médica',
+      advogado: 'advogada',
+      engenheiro: 'engenheira',
+      arquiteto: 'arquiteta',
+      escritor: 'escritora',
+      diretor: 'diretora',
+      tradutor: 'tradutora',
+      ator: 'atriz',
+      cantor: 'cantora',
+      dançarino: 'dançarina',
+      cozinheiro: 'cozinheira',
+      enfermeiro: 'enfermeira',
+      funcionário: 'funcionária',
+      aluno: 'aluna',
+      amigo: 'amiga',
+      vizinho: 'vizinha',
+    };
+
+    const FEMALE_NO_CONVERT = new Set([
+      'muito', 'pouco', 'tudo', 'algo', 'isso', 'isto', 'aquilo', 'mesmo', 'tanto', 'quanto',
+      'meio', 'logo', 'cedo', 'perto', 'dentro', 'baixo', 'tempo', 'mundo', 'trabalho', 'ano',
+      'dia', 'carro', 'jeito', 'caso', 'caminho', 'momento', 'ponto', 'fato', 'motivo', 'medo',
+      'sono', 'frio', 'calor', 'jeito', 'lado', 'fim', 'início', 'começo', 'resto', 'tipo',
+      'modo', 'estilo', 'gosto', 'cheiro', 'som', 'barulho', 'silêncio', 'almoço', 'jantar',
+      'quarto', 'banheiro', 'dinheiro', 'livro', 'telefone', 'endereço', 'tempo', 'plano',
+      'sonho', 'sucesso', 'erro', 'problema', 'assunto', 'texto', 'curso', 'estudo', 'projeto',
+      'centro', 'bairro', 'estado', 'país', 'povo', 'grupo', 'time', 'serviço', 'produto',
+      'acordo', 'cuidado', 'favor', 'prazer', 'peito', 'braço', 'rosto', 'cabelo', 'olho',
+    ]);
+
+    function preserveCase(orig, replacement) {
+      if (!orig) return replacement;
+      if (orig === orig.toUpperCase()) return replacement.toUpperCase();
+      if (orig[0] === orig[0].toUpperCase()) {
+        return replacement[0].toUpperCase() + replacement.slice(1);
+      }
+      return replacement;
+    }
+
+    function feminizePtWord(word) {
+      const lower = word.toLowerCase();
+      if (FEMALE_NO_CONVERT.has(lower)) return word;
+      if (FEMALE_DIRECT_MAP[lower]) return preserveCase(word, FEMALE_DIRECT_MAP[lower]);
+      if (/(ado|ido|oso|eito|erto|osto|ato|ito|uto|ento|ivo|ico)$/.test(lower) && lower.length >= 4) {
+        return preserveCase(word, lower.slice(0, -1) + 'a');
+      }
+      return word;
+    }
+
+    function applyFemininePtBR(ptText, jaSource = '') {
+      if (!ptText) return ptText;
+      // Skip if Japanese source explicitly refers to a male 3rd person ("彼", "男性", "男の子", "お父さん", "兄", "弟", "夫")
+      if (/(彼は|彼の|彼が|男性|男の子|お父さん|父は|兄は|弟は|夫は|おじさん)/.test(jaSource)) {
+        return ptText;
+      }
+
+      let out = ptText;
+
+      // 1. Always convert speaker gratitude & self-reflexive idioms
+      out = out.replace(/\b(obrigado|bem-vindo)\b/gi, (m) => preserveCase(m, FEMALE_DIRECT_MAP[m.toLowerCase()]));
+      out = out.replace(/\b(eu)\s+(mesmo|próprio)\b/gi, (_, p1, p2) => `${p1} ${preserveCase(p2, p2.toLowerCase() === 'mesmo' ? 'mesma' : 'própria')}`);
+
+      // 2. First-person copula/predicate: "sou um estudante" -> "sou uma estudante", "sou um pesquisador" -> "sou uma pesquisadora"
+      out = out.replace(
+        /\b(sou|fui|era|virei|me tornei)\s+(um)\s+([A-Za-zÀ-ÖØ-öø-ÿ-]+)/gi,
+        (_, v, art, noun) => `${v} ${preserveCase(art, 'uma')} ${feminizePtWord(noun)}`
+      );
+
+      // 3. First-person predicate adjectives / participles (with optional adverbs)
+      const firstPersonVerb = '(?:estou|tô|sou|fui|fiquei|estava|tava|estive|ando|pareço|sinto-me|me\\s+sinto|acordei|cheguei|voltei|saí|permaneço|continuo)';
+      const optAdv = '(?:(?:muito|bem|meio|um\\s+pouco|tão|super|bastante|já|ainda|não|sempre|quase|totalmente|completamente|realmente|mais|menos)\\s+)*';
+      const predRegex = new RegExp(`\\b(${firstPersonVerb})\\s+(${optAdv})([A-Za-zÀ-ÖØ-öø-ÿ-]+)`, 'gi');
+      out = out.replace(predRegex, (_, verb, adv, adj) => `${verb} ${adv}${feminizePtWord(adj)}`);
+
+      // 4. Standalone short expression (1-2 words, e.g. "Muito cansado.", "Pronto!", "Japonês", "Atrasado")
+      const trimmed = out.trim();
+      const plainWords = trimmed.replace(/[.!?！？,]+$/g, '').split(/\s+/);
+      if (plainWords.length <= 2) {
+        const firstLower = plainWords[0].toLowerCase();
+        const isMasculineDeterminer = ['o', 'um', 'meu', 'seu', 'este', 'esse', 'aquele', 'do', 'no', 'ao', 'pelo', 'pro'].includes(firstLower);
+        if (!isMasculineDeterminer) {
+          out = out.replace(/\b([A-Za-zÀ-ÖØ-öø-ÿ-]+)\b/g, (w) => {
+            const lw = w.toLowerCase();
+            if (FEMALE_DIRECT_MAP[lw]) return preserveCase(w, FEMALE_DIRECT_MAP[lw]);
+            if (/(ado|ido|oso)$/.test(lw) && !FEMALE_NO_CONVERT.has(lw) && lw.length >= 5) {
+              return preserveCase(w, lw.slice(0, -1) + 'a');
+            }
+            return w;
+          });
+        }
+      }
+
+      return out;
     }
 
     function classifyPtMorphology(wordRaw) {
@@ -2800,6 +3521,7 @@
       cloudKeySection: document.getElementById('cloudKeySection'),
       apiKeyInput: document.getElementById('apiKeyInput'),
       romajiAssistCheckbox: document.getElementById('romajiAssistCheckbox'),
+      speakerGenderSelect: document.getElementById('speakerGenderSelect'),
       runDiagBtn: document.getElementById('runDiagBtn'),
       diagResultBox: document.getElementById('diagResultBox'),
       saveSettingsBtn: document.getElementById('saveSettingsBtn'),
@@ -2847,17 +3569,25 @@
 
       try {
         const res = await translateSmart(text, 'ja', 'pt', activeAbort.signal);
-        els.ptInput.value = res.translatedText;
+        const femaleMode = (state.settings.speakerGender || 'female') === 'female';
+        const finalPt = femaleMode ? applyFemininePtBR(res.translatedText, text) : res.translatedText;
+        const femaleApplied = femaleMode && finalPt !== res.translatedText;
+        els.ptInput.value = finalPt;
         setRomajiDisplay(res.romaji);
         const autoPos =
           res.detectedPos ||
-          mapGooglePosToKanji('', res.translatedText) ||
-          classifyPtMorphology(res.translatedText);
+          mapGooglePosToKanji('', finalPt) ||
+          classifyPtMorphology(finalPt);
         setSelectedPos(autoPos);
-        state.currentLemma = res.detectedLemma || OFFLINE_PT_LEXICON[res.translatedText.toLowerCase()]?.lemma || '';
-        renderAlternatives(res.alternatives, 'pt');
+        state.currentLemma = res.detectedLemma || OFFLINE_PT_LEXICON[finalPt.toLowerCase()]?.lemma || '';
+        const alts = femaleMode
+          ? (res.alternatives || []).map((a) => ({ ...a, term: applyFemininePtBR(a.term, text) }))
+          : res.alternatives;
+        renderAlternatives(alts, 'pt');
         refreshSaveModeUI();
-        els.liveTranslateStatus.textContent = '日本語 → ポルトガル語';
+        els.liveTranslateStatus.textContent = femaleApplied
+          ? '日本語 → ポルトガル語 (♀女性形)'
+          : '日本語 → ポルトガル語';
         scheduleDraftSave();
       } catch (err) {
         if (err.name === 'AbortError') return;
@@ -2979,7 +3709,8 @@
           if (probe.detectedSrc === 'ja') {
             const jaRes = await translateSmart(raw, 'ja', 'pt', activeAbort.signal);
             els.jpInput.value = probe.translatedText || raw;
-            els.ptInput.value = jaRes.translatedText;
+            const femaleMode = (state.settings.speakerGender || 'female') === 'female';
+            els.ptInput.value = femaleMode ? applyFemininePtBR(jaRes.translatedText, raw) : jaRes.translatedText;
             els.fuzzyResolvedHint.textContent = `✦ ローマ字聞き取り (JP): "${raw}"`;
             els.fuzzyResolvedHint.classList.remove('hidden');
             state.lastDirection = 'jp-pt';
@@ -3637,6 +4368,21 @@
 
       leftCluster.append(spkPt, spkJp, pinBtn, learnedBtn, editBtn);
 
+      if (memo.type === 'word' && memo.pos === '動') {
+        const isOpen = state.expandedVerbIds.has(memo.id);
+        const conjBtn = document.createElement('button');
+        conjBtn.type = 'button';
+        conjBtn.className = `verb-conj-btn ${isOpen ? 'open' : ''}`;
+        conjBtn.textContent = isOpen ? '▴ 活用を閉じる' : '▾ 活用';
+        conjBtn.title = '動詞の時制・活用表を開閉';
+        conjBtn.addEventListener('click', () => {
+          if (state.expandedVerbIds.has(memo.id)) state.expandedVerbIds.delete(memo.id);
+          else state.expandedVerbIds.add(memo.id);
+          renderMemorizeView();
+        });
+        leftCluster.appendChild(conjBtn);
+      }
+
       if (state.sortMode === 'custom') {
         const upBtn = document.createElement('button');
         upBtn.type = 'button';
@@ -3889,6 +4635,9 @@
 
           mainRow.append(posStamp, content);
           card.append(mainRow, createActionBar(m, visibleWords));
+          if (m.pos === '動' && state.expandedVerbIds.has(m.id)) {
+            card.appendChild(buildVerbConjugationPanel(m));
+          }
           els.wordList.appendChild(card);
         }
       }
@@ -4177,8 +4926,10 @@
     }
 
     function updateEngineBadge() {
-      els.engineStatusText.textContent =
+      const base =
         state.settings.engineMode === 'cloud_v2' && state.settings.apiKey ? 'Cloud API v2' : 'Web Mode';
+      const genderTag = (state.settings.speakerGender || 'female') === 'female' ? ' · ♀女性形' : '';
+      els.engineStatusText.textContent = `${base}${genderTag}`;
     }
 
     function updateSaveStatusBadge(ok, ts) {
@@ -4511,6 +5262,9 @@
         els.engineRadios.forEach((r) => { r.checked = r.value === state.settings.engineMode; });
         els.apiKeyInput.value = state.settings.apiKey || '';
         els.romajiAssistCheckbox.checked = state.settings.romajiAssist !== false;
+        if (els.speakerGenderSelect) {
+          els.speakerGenderSelect.value = state.settings.speakerGender || 'female';
+        }
         els.cloudKeySection.classList.toggle('hidden', state.settings.engineMode !== 'cloud_v2');
         els.settingsModal.classList.remove('hidden');
       });
@@ -4534,6 +5288,10 @@
         state.settings.engineMode = [...els.engineRadios].find((r) => r.checked)?.value || 'gtx';
         state.settings.apiKey = els.apiKeyInput.value.trim();
         state.settings.romajiAssist = els.romajiAssistCheckbox.checked;
+        if (els.speakerGenderSelect) {
+          state.settings.speakerGender = els.speakerGenderSelect.value || 'female';
+        }
+        state.sessionCache.clear();
         updateEngineBadge();
         await StorageEngine.save();
         els.settingsModal.classList.add('hidden');
